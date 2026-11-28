@@ -1,0 +1,5 @@
+__pycache__/
+*.kicad_prl
+pads_report.json
+netlist.net
+drc*.txt

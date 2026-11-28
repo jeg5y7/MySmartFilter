@@ -70,6 +70,10 @@ current status.** Progress dashboard artifact: "MySmartFilter · Launch Control"
   visually dirty filters can be aerodynamically clean. Sensor plan:
   SDP810-500Pa standard (auto-detected scale), SDP800 manifold + cheap
   XGZP + RH chip are Rev B candidates.
+- Rev B custom PCB designed (2026-11-28, hardware/rev-b/): KiCad project
+  generated/routed/DRC'd programmatically; PCBWay fab package ready
+  (fab/ORDERING.md). ESP32-WROOM-32E + USB-C power + SDP810 (custom
+  footprint, hand-solder only) + SHT30 RH + glow/thermistor JST jacks.
 - Web data lessons live in-product: baseline-relative alert threshold
   (alertCeilingPa), downward re-baseline detection, 7d/30d daily bars from
   each run's DRY-WINDOW reading (minutes 2-4, before the cooling coil wets
