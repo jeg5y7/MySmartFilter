@@ -1,0 +1,18 @@
+Designator,Qty,Value,Package,Part,LCSC,Notes
+U1,1,ESP32-WROOM-32E-N4,SMD module,Espressif ESP32-WROOM-32E (4MB),C701342,WiFi module; antenna end at board top edge
+U2,1,AMS1117-3.3,SOT-223,AMS1117-3.3,C6186,3.3V LDO
+U3,1,SHT30-DIS-B,DFN-8 2.5x2.5,Sensirion SHT30-DIS-B2.5KS,C116087,Indoor RH/temp on I2C (0x44)
+J1,1,USB-C 6P power,GCT USB4125,GCT USB4125-GF-A,C2927038,Power-only USB-C receptacle
+J3,1,JST PH 4-pin,B4B-PH-K,JST B4B-PH-K-S,C131337,Glow LED (lid) R/G/B/GND
+J4,1,JST PH 2-pin,B2B-PH-K,JST B2B-PH-K-S,C131334,Supply-temp thermistor (optional)
+SW1,1,Tactile EN,PTS645,C&K PTS645SM43SMTR92,C221929,Reset button
+SW2,1,Tactile BOOT,PTS645,C&K PTS645SM43SMTR92,C221929,Boot button
+F1,1,MF-MSMF075,1206,Bourns MF-MSMF075-2,C183952,750 mA polyfuse
+D1,1,Green LED,0805,Everlight 17-21SYGC/S530,C2297,Status LED (D1.1 = cathode to GND)
+"R1,R2",2,5.1k,0603,5.1k 1%,C23186,USB-C CC pulldowns
+"R3,R4,R5,R6,R10",5,10k,0603,10k 1%,C25804,I2C pullups / EN / IO0 / thermistor divider
+"R7,R8,R9,R11",4,220,0603,220R 1%,C22962,LED series resistors
+"C1,C2,C3",3,22uF 16V,0805,X5R 22uF 16V,C45783,Bulk
+"C4,C5,C6,C7",4,100nF 50V,0603,X7R 100nF,C14663,Decoupling
+U4,1,SDP810-500Pa,custom THT,Sensirion SDP810-500PA,,DO NOT SMT-ASSEMBLE: wave/hand-solder only; we hand-solder the 4 pins after delivery
+J2,1,Pin header 1x6 2.54mm,THT,generic,,DNP or hand-solder; factory flash header
