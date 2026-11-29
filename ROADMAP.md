@@ -169,13 +169,16 @@ Software side can spec; physical work is on the founder:
   wall thermostat) on every unit, no third-party OAuth, no user caps. The
   coil-wetness / latent-load science the Nest pilot validates runs fleet-wide
   on this.
-  **DESIGNED 2026-11-28:** full Rev B custom PCB in hardware/rev-b/ —
-  KiCad 7 project (ESP32-WROOM-32E, USB-C power, SDP810-500Pa on a custom
-  datasheet footprint, SHT30 RH chip, glow-LED + thermistor JST jacks,
-  EN/BOOT buttons, flash header), DRC-clean, schematic netlist-verified,
-  PCBWay gerber/BOM/CPL package ready to upload (fab/ORDERING.md).
-  Replaces the dev-board + hand-soldered loom; only the SDP810's 4 pins
-  stay hand-soldered (reflow would damage the sensor).
+  **DESIGNED 2026-11-28, revised -29:** full Rev B custom PCB in
+  hardware/rev-b/ — KiCad 7 project (ESP32-WROOM-32E, USB-C power, SHT30
+  RH chip, glow-LED + thermistor JST jacks, EN/BOOT buttons, flash
+  header), DRC-clean, schematic netlist-verified, PCBWay gerber/BOM/CPL
+  package ready to upload (fab/ORDERING.md). The SDP810 stays off-board
+  (barbs-up it stands 24 mm — over the enclosure's 22 mm interior — and
+  the tubes must exit the end wall): it wall-mounts with barbs through
+  the existing tube holes and connects by a latching JST-PH pigtail,
+  matching the pilot's proven geometry. Replaces the dev-board +
+  hand-soldered loom.
 - **Acoustic anomaly detection (Rev B hardware):** ~$0.50 MEMS mic on the
   monitor. On-device feature extraction only (band energies/levels — NEVER
   raw audio off the device; privacy stance worth advertising). Learn each

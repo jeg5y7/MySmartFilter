@@ -5,6 +5,7 @@ U3,1,SHT30-DIS-B,DFN-8 2.5x2.5,Sensirion SHT30-DIS-B2.5KS,C116087,Indoor RH/temp
 J1,1,USB-C 6P power,GCT USB4125,GCT USB4125-GF-A,C2927038,Power-only USB-C receptacle
 J3,1,JST PH 4-pin,B4B-PH-K,JST B4B-PH-K-S,C131337,Glow LED (lid) R/G/B/GND
 J4,1,JST PH 2-pin,B2B-PH-K,JST B2B-PH-K-S,C131334,Supply-temp thermistor (optional)
+J5,1,JST PH 4-pin side-entry,S4B-PH-K-S,JST S4B-PH-K-S,C157932,SDP810 pigtail jack (latching; wire entry faces the board end)
 SW1,1,Tactile EN,PTS645,C&K PTS645SM43SMTR92,C221929,Reset button
 SW2,1,Tactile BOOT,PTS645,C&K PTS645SM43SMTR92,C221929,Boot button
 F1,1,MF-MSMF075,1206,Bourns MF-MSMF075-2,C183952,750 mA polyfuse
@@ -14,5 +15,6 @@ D1,1,Green LED,0805,Everlight 17-21SYGC/S530,C2297,Status LED (D1.1 = cathode to
 "R7,R8,R9,R11",4,220,0603,220R 1%,C22962,LED series resistors
 "C1,C2,C3",3,22uF 16V,0805,X5R 22uF 16V,C45783,Bulk
 "C4,C5,C6,C7",4,100nF 50V,0603,X7R 100nF,C14663,Decoupling
-U4,1,SDP810-500Pa,custom THT,Sensirion SDP810-500PA,,DO NOT SMT-ASSEMBLE: wave/hand-solder only; we hand-solder the 4 pins after delivery
+U4,1,SDP810-500Pa,off-board,Sensirion SDP810-500PA,,NOT ON THE PCB: mounts to the enclosure end wall (M2 screws); 4-wire pigtail to J5. Solder pigtail to sensor pins; JST plug at the board end
+PIGTAIL,1,4-wire JST PH pigtail ~10cm,PHR-4 housing,JST PHR-4 + pre-crimped PH leads,,Buy pre-crimped PH jumper assemblies; solder free ends to the SDP810 pins (SCL VDD GND SDA order matches J5 1-4)
 J2,1,Pin header 1x6 2.54mm,THT,generic,,DNP or hand-solder; factory flash header
