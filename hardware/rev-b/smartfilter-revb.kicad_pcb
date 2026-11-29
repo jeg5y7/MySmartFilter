@@ -332,7 +332,7 @@
         )
       )
     )
-    (model "${KICAD6_3DMODEL_DIR}/RF_Module.3dshapes/ESP32-WROOM-32D.wrl"
+    (model "${KICAD6_3DMODEL_DIR}/RF_Module.3dshapes/ESP32-WROOM-32.step"
       (offset (xyz 0 0 0))
       (scale (xyz 1 1 1))
       (rotate (xyz 0 0 0))
@@ -1188,7 +1188,7 @@
           )
           (width 0) (fill yes))
       ) (tstamp 19e409c4-a3cc-4fd2-a0db-8cd83e4f24cc))
-    (model "${KICAD6_3DMODEL_DIR}/Sensor_Humidity.3dshapes/Sensirion_DFN-8-1EP_2.5x2.5mm_P0.5mm_EP1.1x1.7mm.wrl"
+    (model "${KICAD6_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/DFN-8-1EP_2x2mm_P0.5mm_EP1.05x1.75mm.step"
       (offset (xyz 0 0 0))
       (scale (xyz 1 1 1))
       (rotate (xyz 0 0 0))
@@ -2020,6 +2020,11 @@
       (net 4 "GND") (tstamp da9f5321-4796-4a55-9ca6-a50d7868ff46))
     (pad "4" thru_hole circle (at 3 2.75) (size 1.5 1.5) (drill 0.8) (layers "*.Cu" "*.Mask")
       (net 11 "SDA") (tstamp 6d821d20-5c7d-4de8-b0f8-5780fe5f1d7e))
+    (model "${KIPRJMOD}/monitor.3dshapes/SDP810.step"
+      (offset (xyz 0 0 11.01))
+      (scale (xyz 1 1 1))
+      (rotate (xyz 90 0 0))
+    )
   )
 
   (footprint "JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical" (layer "F.Cu")
