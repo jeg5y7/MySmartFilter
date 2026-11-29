@@ -1,6 +1,21 @@
-# Rev A enclosure — 3D-printable
+# Enclosure — 3D-printable
 
-Two variants, both parametric CadQuery models:
+Three variants, all parametric CadQuery models:
+
+- **Rev B (for the custom PCB in hardware/rev-b/)** — `enclosure_usb_revb.py`
+  → `base-usb-revb.stl` / `lid-usb-revb.stl` / `enclosure-usb-revb.step`.
+  Same **116.8 × 46.8 × 28.4 mm** shell, magnets, lid and screws as the
+  Rev A USB variant, interior reworked: no bay fences; four PCB posts
+  (**#4 × 3/8" self-tappers** — shorter than the lid's 1/2" so they don't
+  bottom out); the SDP810 screws to the right end wall on two raised pads
+  (**M2 × 16 self-tapping**, through the sensor's own screw channels) with
+  its barbs out through Ø6.5 holes at the true 12.6 mm barb spacing — the
+  tubes now connect OUTSIDE the box and the Ø8 barb flanges seat against
+  the wall from inside. USB-C opening raised to board-on-posts height.
+  `fitcheck_revb.py` rebuilds the board+sensor-in-base assembly
+  (`fitcheck-revb.png`) for clearance checks after any parameter change.
+
+Rev A, kept for the pilot units:
 
 - **USB-powered (current pilot direction)** — `enclosure_usb.py` →
   `base-usb.stl` / `lid-usb.stl` / `enclosure-usb.step`.
