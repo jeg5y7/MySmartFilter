@@ -17,8 +17,8 @@ from pcbnew import FromMM, VECTOR2I_MM
 G = 0.1          # grid pitch mm
 CLEAR = 0.2      # routing clearance mm
 VIA_DIA, VIA_DRILL = 0.8, 0.4
-X0, Y0 = -50.0, -19.0
-NX, NY = int(100 / G) + 1, int(38 / G) + 1
+X0, Y0 = -50.0, -19.0          # board spans x -50..38 (88 mm), y +/-19
+NX, NY = int(88 / G) + 1, int(38 / G) + 1
 EDGE_MARGIN = 0.4
 
 PWR_NETS = {"VBUS_IN", "VBUS", "3V3"}

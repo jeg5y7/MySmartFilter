@@ -23,9 +23,15 @@ design-level fix:
   flashing stays on the UART header exactly like today's factory flow.
   Reservoir caps: 22 µF at LDO in, LDO out, and at the module, plus 100 nF
   locals.
-- **Pressure sensor:** SDP810-500Pa (fleet standard), tube version, soldered
-  to the board on its 4 datasheet pins (custom footprint, see below). Barbs
-  point away from the board toward the enclosure tube ports.
+- **Pressure sensor:** SDP810-500Pa (fleet standard), **off-board** — it
+  mounts to the enclosure end wall with its barbs straight out through the
+  existing tube holes (the Rev A geometry the pilot proved). It stands
+  ~24 mm tall barbs-up, so board-mounting doesn't fit the 22 mm interior
+  and would move the tube exit; wall-mounting keeps both. It connects by a
+  ~10 cm 4-wire pigtail: soldered at the sensor, **latching JST-PH (J5)**
+  at the board end — the same latched-connector pattern as the lid's glow
+  LED, nothing like Rev A's push-fit jumpers. J5 pins 1-4 = SCL, VDD, GND,
+  SDA (the sensor's own pin order, so the pigtail is straight-through).
 - **Humidity/temp:** SHT30-DIS-B on the shared I2C bus (addr 0x44; no clash
   with SDP810 at 0x25). Placed at the far end of the board from the LDO so
   self-heating doesn't bias RH. (SHT40 is the drop-in successor if SHT30
@@ -56,6 +62,10 @@ Lid connectors (JST-PH, keyed + latching — the anti-loose-jumper choice):
 
 ## SDP810 footprint (custom: `monitor.pretty/SDP810_Tube.kicad_mod`)
 
+**Not used on this board** (the sensor is wall-mounted, above). Kept in the
+repo, datasheet-verified, for a future flat-mount or SDP800-manifold
+variant.
+
 From the SDP8xx datasheet (v1.1 Apr 2019) Figure 3, "top view = sensor side",
 cross-checked against the MIT-licensed community footprint (barafael/
 sdp8xx.pretty). KiCad +y is page-down:
@@ -78,15 +88,20 @@ the boards arrive (4 pins, 30 seconds each — far easier than the Rev A loom).
 
 ## Board mechanics
 
-- 100 × 38 mm, 1.6 mm FR-4, 2-layer, HASL. Fits the enclosure interior
-  (112 × 42) with margin; 4 mounting holes Ø3.2 at (±46, ±14.5) for #4
-  self-tappers into new bosses — the enclosure generator
-  (hardware/enclosure/enclosure_usb.py) is parametric, a Rev B variant with
-  PCB bosses + barb-aligned tube routing is a follow-up print.
-- USB-C on the left short edge; WROOM antenna hangs over a copper-free
-  keepout at the top edge; SDP810 occupies the right half, barbs up.
-  SDP810 high/low barbs are 12.6 mm apart — enclosure tube ports are 12.0,
-  the silicone tubes take up the difference.
+- 88 × 38 mm, 1.6 mm FR-4, 2-layer, HASL. The enclosure interior is
+  112 × 42: the board occupies the left ~90 mm and leaves a ~22 mm **end
+  bay** for the wall-mounted sensor (body ~10 mm + barbs into the wall
+  holes). Mounting holes Ø3.2 at (−46, ±14.5) and (+34, ±14.5) in board
+  coordinates (x spans −50..+38).
+- USB-C on the left short edge; WROOM antenna over a copper-free keepout
+  at the top edge; J5 (sensor jack) at the right edge, wire entry facing
+  the end bay.
+- Enclosure Rev B deltas (the generator is parametric,
+  hardware/enclosure/enclosure_usb.py): tube-hole spacing 12.0 → **12.6**
+  to match the barbs exactly; two M2 bosses on the end wall at the
+  sensor's Ø2.9 screw holes (**24 mm apart**, centered on the tube axis,
+  hole centers at the existing TUBE_Z height); four PCB bosses matching
+  the mounting holes above.
 - Both layers pour GND (solid connect + stitching vias); 0.5 mm power
   traces, 0.3 mm signals, 0.2 mm clearance, 0.8/0.4 vias. The ESP32
   module's thermal pad carries the footprint's stock 0.2 mm vias — within
@@ -112,7 +127,8 @@ the boards arrive (4 pins, 30 seconds each — far easier than the Rev A loom).
 | R7–R9, R11 | 220 Ω | 0603 | 4 |
 | C1–C3 | 22 µF 16 V X5R | 0805 | 3 |
 | C4–C7 | 100 nF | 0603 | 4 |
-| U4 | SDP810-500Pa | custom THT | 1 — **hand-solder, not SMT** |
+| J5 | JST S4B-PH-K (sensor pigtail jack) | THT side-entry | 1 |
+| U4 | SDP810-500Pa | **off-board**, wall-mounted, on pigtail | 1 |
 
 ## Net list (single source of truth: `generate_board.py` SPEC)
 
@@ -138,9 +154,9 @@ RXD0, SDA, SCL, LED2 (GPIO2→R11→D1), GLOW_R/G/B (GPIO→220 Ω→J3), THERM
 
 `smartfilter-revb.step` (MCAD, for viewers + enclosure fit-checks) and
 `smartfilter-revb.glb` (web/AR viewers), with preview renders and the
-reproducible render pipeline in `render3d/`. U4 carries Sensirion's
-official SDP810 model; barb tips sit ~15 mm above the board — inside the
-enclosure's 22 mm interior.
+reproducible render pipeline in `render3d/`. The sensor is not on the
+board; Sensirion's official SDP810 model stays in `monitor.3dshapes/` for
+the enclosure fit-check of the wall mount.
 
 ## Fab outputs (hardware/rev-b/fab/)
 

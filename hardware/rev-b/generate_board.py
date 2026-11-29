@@ -20,7 +20,10 @@ from pcbnew import VECTOR2I_MM, FromMM
 SYS_FP = "/usr/share/kicad/footprints"
 LOCAL_FP = "monitor.pretty"
 
-BOARD_W, BOARD_H = 100, 38
+# Asymmetric outline keeps every placement coordinate stable from the
+# 100 mm revision: the right 12 mm (the old on-board sensor bay) is cut off,
+# freeing enclosure length for the wall-mounted SDP810 + tube couplings.
+X_MIN, X_MAX, BOARD_H = -50, 38, 38
 EDGE = 0.05  # edge-cut line half-width fudge for outline coords
 
 # ---------------------------------------------------------------------------
@@ -31,13 +34,13 @@ NETS = {
     "VBUS": [("F1", "2"), ("U2", "3"), ("C1", "1")],
     "3V3": [("U2", "2"), ("C2", "1"), ("C3", "1"), ("C5", "1"),
             ("U1", "2"), ("R3", "1"), ("R4", "1"), ("R5", "1"), ("R6", "1"),
-            ("R10", "1"), ("U3", "5"), ("C6", "1"), ("U4", "2"), ("J2", "1")],
+            ("R10", "1"), ("U3", "5"), ("C6", "1"), ("J5", "2"), ("J2", "1")],
     "GND": [("J1", "A12"), ("J1", "B12"), ("J1", "S1"), ("U2", "1"),
             ("C1", "2"), ("C2", "2"), ("C3", "2"), ("C4", "2"), ("C5", "2"),
             ("C6", "2"), ("C7", "2"),
             ("U1", "1"), ("U1", "15"), ("U1", "38"), ("U1", "39"),
             ("U3", "2"), ("U3", "8"), ("U3", "9"),  # ADDR low, VSS, EP
-            ("U4", "3"), ("D1", "1"), ("J3", "4"), ("J4", "2"),  # D1.1 = cathode
+            ("J5", "3"), ("D1", "1"), ("J3", "4"), ("J4", "2"),  # D1.1 = cathode
             ("SW1", "2"), ("SW2", "2"), ("R1", "2"), ("R2", "2"),
             ("J2", "2"), ("MH1", "1"), ("MH2", "1"), ("MH3", "1"), ("MH4", "1")],
     "CC1": [("J1", "A5"), ("R1", "1")],  # R1/R2 5.1k pulldowns -> charger enables VBUS
@@ -46,8 +49,8 @@ NETS = {
     "IO0": [("U1", "25"), ("R6", "2"), ("SW2", "1"), ("J2", "4")],
     "RXD0": [("U1", "34"), ("J2", "5")],
     "TXD0": [("U1", "35"), ("J2", "6")],
-    "SDA": [("U1", "33"), ("R3", "2"), ("U3", "1"), ("U4", "4")],
-    "SCL": [("U1", "36"), ("R4", "2"), ("U3", "4"), ("U4", "1")],
+    "SDA": [("U1", "33"), ("R3", "2"), ("U3", "1"), ("J5", "4")],
+    "SCL": [("U1", "36"), ("R4", "2"), ("U3", "4"), ("J5", "1")],
     "SHT_NRST": [("U3", "6"), ("C6_nc", "x")],  # placeholder, replaced below
     "LED2": [("U1", "24"), ("R11", "1")],
     "LED2_K": [("R11", "2"), ("D1", "2")],  # resistor into the anode
@@ -103,11 +106,15 @@ PARTS = {
     "J4": ("Connector_JST", "JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical", "THERM", (13, 15), 0),
     "R10": ("Resistor_SMD", "R_0603_1608Metric", "10k", (13, 10), 0),
     "C5": ("Capacitor_SMD", "C_0603_1608Metric", "100nF", (-21, -6.5), 90),
-    "U4": (None, "SDP810_Tube", "SDP810-500Pa", (30, 0), 0),
+    # SDP810 pigtail jack: latching JST-PH, wire entry toward the board end
+    # where the wall-mounted sensor sits. Pins 1-4 = SCL, VDD, GND, SDA
+    # (the sensor's own left-to-right pin order).
+    "J5": ("Connector_JST", "JST_PH_S4B-PH-K_1x04_P2.00mm_Horizontal",
+           "SDP810", (33.5, 3), 90),
     "MH1": ("MountingHole", "MountingHole_3.2mm_M3", "MH", (-46, -14.5), 0),
     "MH2": ("MountingHole", "MountingHole_3.2mm_M3", "MH", (-46, 14.5), 0),
-    "MH3": ("MountingHole", "MountingHole_3.2mm_M3", "MH", (46, -14.5), 0),
-    "MH4": ("MountingHole", "MountingHole_3.2mm_M3", "MH", (46, 14.5), 0),
+    "MH3": ("MountingHole", "MountingHole_3.2mm_M3", "MH", (34, -14.5), 0),
+    "MH4": ("MountingHole", "MountingHole_3.2mm_M3", "MH", (34, 14.5), 0),
 }
 
 # Hand-drawn copper the grid router can't do: escape stubs + ties for the
@@ -158,8 +165,8 @@ def build():
     ds.m_CopperEdgeClearance = FromMM(0.1)
 
     # Board outline
-    w2, h2 = BOARD_W / 2, BOARD_H / 2
-    corners = [(-w2, -h2), (w2, -h2), (w2, h2), (-w2, h2)]
+    h2 = BOARD_H / 2
+    corners = [(X_MIN, -h2), (X_MAX, -h2), (X_MAX, h2), (X_MIN, h2)]
     for i in range(4):
         seg = pcbnew.PCB_SHAPE(board)
         seg.SetShape(pcbnew.SHAPE_T_SEGMENT)
@@ -219,7 +226,7 @@ def build():
     # Silk branding
     t = pcbnew.PCB_TEXT(board)
     t.SetText("MySmartFilter  ·  Rev B")
-    t.SetPosition(VECTOR2I_MM(22, -16))
+    t.SetPosition(VECTOR2I_MM(29, -16.5))
     t.SetLayer(pcbnew.F_SilkS)
     t.SetTextSize(pcbnew.VECTOR2I(FromMM(1.5), FromMM(1.5)))
     t.SetTextThickness(FromMM(0.25))
@@ -251,8 +258,8 @@ def build():
         ol = z.Outline()
         ol.NewOutline()
         zi = 0.3  # keep pour off the routed board edge
-        for px, py in [(-w2 + zi, -h2 + zi), (w2 - zi, -h2 + zi),
-                       (w2 - zi, h2 - zi), (-w2 + zi, h2 - zi)]:
+        for px, py in [(X_MIN + zi, -h2 + zi), (X_MAX - zi, -h2 + zi),
+                       (X_MAX - zi, h2 - zi), (X_MIN + zi, h2 - zi)]:
             ol.Append(FromMM(px), FromMM(py))
         board.Add(z)
 
