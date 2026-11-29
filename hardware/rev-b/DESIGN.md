@@ -134,6 +134,14 @@ RXD0, SDA, SCL, LED2 (GPIO2→R11→D1), GLOW_R/G/B (GPIO→220 Ω→J3), THERM
   0 electrical/mechanical violations (remaining entries are silkscreen
   cosmetics and a headless-environment library notice).
 
+## 3D model (assembled board)
+
+`smartfilter-revb.step` (MCAD, for viewers + enclosure fit-checks) and
+`smartfilter-revb.glb` (web/AR viewers), with preview renders and the
+reproducible render pipeline in `render3d/`. U4 carries Sensirion's
+official SDP810 model; barb tips sit ~15 mm above the board — inside the
+enclosure's 22 mm interior.
+
 ## Fab outputs (hardware/rev-b/fab/)
 
 `smartfilter-revb-gerbers.zip` (upload to PCBWay), BOM + CPL CSVs for SMT

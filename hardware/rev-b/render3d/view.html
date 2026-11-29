@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><style>body{margin:0;background:#f5f3ef}</style></head>
+<body>
+<script type="importmap">
+{"imports":{"three":"./node_modules/three/build/three.module.js",
+"three/addons/":"./node_modules/three/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+
+const params = new URLSearchParams(location.search);
+const az = parseFloat(params.get('az') ?? '35');   // degrees around Z
+const el = parseFloat(params.get('el') ?? '55');   // elevation
+const zoom = parseFloat(params.get('zoom') ?? '1');
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf5f3ef);
+const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+renderer.setSize(1600, 1000);
+document.body.appendChild(renderer.domElement);
+
+const camera = new THREE.PerspectiveCamera(32, 1.6, 0.01, 100);
+
+scene.add(new THREE.AmbientLight(0xffffff, 1.1));
+const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(2, -2, 4); scene.add(key);
+const fill = new THREE.DirectionalLight(0xffffff, 0.7); fill.position.set(-3, 2, 2); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffffff, 0.5); rim.position.set(0, 3, -2); scene.add(rim);
+
+new GLTFLoader().load('./board.glb', (gltf) => {
+  const obj = gltf.scene;
+  obj.traverse((m) => { if (m.material) m.material.side = THREE.DoubleSide; });
+  scene.add(obj);
+  const box = new THREE.Box3().setFromObject(obj);
+  const c = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3()).length();
+  const r = (size / 2 / Math.tan(16 * Math.PI / 180)) / zoom;
+  const azr = az * Math.PI / 180, elr = el * Math.PI / 180;
+  camera.position.set(
+    c.x + r * Math.cos(elr) * Math.cos(azr),
+    c.y + r * Math.cos(elr) * Math.sin(azr),
+    c.z + r * Math.sin(elr));
+  camera.up.set(0, 0, 1);
+  camera.lookAt(c);
+  renderer.render(scene, camera);
+  window.renderDone = true;
+}, undefined, (e) => { window.renderError = String(e); });
+</script>
+</body>
+</html>

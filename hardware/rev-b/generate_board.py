@@ -192,6 +192,20 @@ def build():
         fp.SetPosition(VECTOR2I_MM(x, y))
         fp.SetOrientationDegrees(rot)
         board.Add(fp)
+        # 3D model fixes: the stock lib has no ESP32-WROOM-32D or 2.5 mm
+        # Sensirion DFN model; nearest equivalents keep the STEP/renders
+        # complete. (U4's model transform lives in its .kicad_mod.)
+        MODEL_FIX = {
+            "U1": "${KICAD6_3DMODEL_DIR}/RF_Module.3dshapes/ESP32-WROOM-32.step",
+            "U3": "${KICAD6_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/"
+                  "DFN-8-1EP_2x2mm_P0.5mm_EP1.05x1.75mm.step",
+        }
+        if ref in MODEL_FIX:
+            models = fp.Models()
+            models.clear()
+            m3d = pcbnew.FP_3DMODEL()
+            m3d.m_Filename = MODEL_FIX[ref]
+            models.push_back(m3d)
         for pad in fp.Pads():
             key = (ref, str(pad.GetNumber()))
             if key in pad_net:
