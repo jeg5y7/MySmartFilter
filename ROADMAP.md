@@ -186,6 +186,31 @@ Software side can spec; physical work is on the founder:
   squeal, rattle, short-cycling). Long-term: fleet-wide failure signatures
   = "your blower motor sounds like ones that failed within 60 days."
 
+## First customers + connectivity (decided 2026-11-30)
+
+- **Beachhead order:** smart-home early adopters → short-term-rental (STR)
+  hosts → single-family-rental (SFR) property managers. Apartments skipped
+  for now (access + connectivity friction). Incumbent to displace is the
+  thermostat's filter timer ("timers guess, we measure"); Second Nature's
+  wedge-free subscriptions are the AutoShip comparable (our wedge:
+  install verification + real readings).
+- **No-WiFi units — the decision:** Rev B stays WiFi-only; connectivity
+  for rentals is solved by deployment tier, not new radios.
+  1. **STR:** host WiFi exists — current product as-is.
+  2. **Clustered units / buildings:** sell a kit option — monitor(s) +
+     a bench-preconfigured ~$50 LTE travel router (plus repeater where
+     needed). Zero engineering; works today; "plug in two boxes."
+  3. **Scattered SFR without internet:** future **Rev C cellular variant**
+     (LTE-M/NB-IoT, e.g. Blues Notecard class, ~$30-50 BOM adder). The
+     batched-upload pipeline and outage recovery carry over; dry-window
+     summaries every ~10 min fit multi-year IoT data plans.
+  4. **LoRa-to-office gateway: shelved.** Only serves the clustered case
+     (which cheap WiFi infra already solves), the office is miles away in
+     scattered SFR portfolios, it needs a second radio + a gateway SKU,
+     and OTA firmware can't fit through LoRa bandwidth (unpatchable field
+     units). Revisit only if we deliberately chase large multifamily, and
+     re-compare against one LTE router per building first.
+
 ## Later / ideas
 
 - 📷 Furnace-label photo identification (Claude vision reads the rating plate
