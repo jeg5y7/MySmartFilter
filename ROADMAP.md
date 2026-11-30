@@ -213,6 +213,26 @@ Software side can spec; physical work is on the founder:
 
 ## Later / ideas
 
+- **Industrial filtration spin-off (CPG plants: Mars/General Mills/Frito-Lay
+  class).** Thousands of filters per plant (AHUs, makeup air, dust
+  collectors/baghouses) at 6-10 in. w.c. — today monitored by $50 Magnehelic
+  dial gauges on clipboard rounds; the wireless incumbent (Rosemount DP) is
+  $2-4k/point, leaving a wide middle. Plant IT/OT (Purdue model, IEC 62443)
+  won't allow vendor devices on their networks → the industry-standard
+  architecture is a vendor-owned parallel network: battery LoRa nodes →
+  one gateway with CELLULAR backhaul, never touching plant infrastructure
+  (the LoRa verdict flips here: 1 site × 1000 points amortizes the gateway,
+  vs rentals' 40 sites × 1 point). Hardware delta: kPa-range sensor (the
+  XGZP Rev B candidate covers it), battery + deep-sleep batch firmware
+  (already compile-verified), tube-tap layout keeps electronics outside
+  dusty/Class II zones. Analytics transfer: post-pulse-clean reading ==
+  our dry-window discipline (bag blinding = rising post-clean baseline;
+  broken bag = sudden drop). Hooks: energy (a 50k CFM AHU at +2 in. ≈
+  $12-15k/yr), FSMA/GFSI filter-change audit logs, NFPA 652/654 dust
+  compliance. Same razor-and-blades: filters are already bought on supply
+  contracts. Frictions: 6-18 mo enterprise sales cycles, IP69K washdown
+  zones, possible HazLoc cert. Park until residential launch is stable.
+
 - 📷 Furnace-label photo identification (Claude vision reads the rating plate
   → auto-fills make/model/blower/airflow). Built once and parked by founder
   decision — restore from PR #13 history (commit b278ec4: identify-furnace
