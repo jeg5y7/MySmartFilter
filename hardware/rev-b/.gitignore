@@ -3,3 +3,4 @@ __pycache__/
 pads_report.json
 netlist.net
 drc*.txt
+carrier-drc.txt

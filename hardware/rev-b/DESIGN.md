@@ -62,9 +62,23 @@ Lid connectors (JST-PH, keyed + latching — the anti-loose-jumper choice):
 
 ## SDP810 footprint (custom: `monitor.pretty/SDP810_Tube.kicad_mod`)
 
-**Not used on this board** (the sensor is wall-mounted, above). Kept in the
-repo, datasheet-verified, for a future flat-mount or SDP800-manifold
-variant.
+**Not used on the main board** (the sensor is wall-mounted, above). It IS
+used on the **carrier board** below.
+
+## SDP810 carrier board (Rev B.1 — makes assembly solder-free)
+
+`generate_carrier.py` → `carrier-sdp810.kicad_pcb` +
+`fab/carrier-sdp810-gerbers.zip` (30 × 23.7 mm, 2-layer). The sensor
+wave/hand-solders onto this little board (a routine THT job for any
+assembler), which carries a back-side latching JST-PH jack (J6, pins 1-4 =
+SCL/VDD/GND/SDA — identical to J5). The unit's sensor link then becomes an
+off-the-shelf **double-ended JST-PH 4-wire jumper (straight / same-side
+type, ~100 mm)**: plug-plug, no soldering anywhere in final assembly.
+Mechanics: the sensor's pegs index into the carrier, and the same two end-
+wall screws clamp sensor + carrier against the wall pads — use **M2 × 18**
+(2 mm longer than the carrier-less build). Enclosure unchanged. For the
+10-board prototype run the pigtail-soldered-to-sensor path is fine; the
+carrier is the production path (~$5 for a batch of boards).
 
 From the SDP8xx datasheet (v1.1 Apr 2019) Figure 3, "top view = sensor side",
 cross-checked against the MIT-licensed community footprint (barafael/
