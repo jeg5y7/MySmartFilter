@@ -2,14 +2,26 @@
 
 Ready-to-flash images, each a single file written at address `0x0`:
 
-- **`smartfilter-usb-pilot-TEST-v1.12.0.bin`** — bench-test build. Needs no
+- **`smartfilter-usb-pilot-TEST-v1.12.1.bin`** — bench-test build. Needs no
   sensor: a bare dev board sends simulated blower cycles (≈38 Pa on /
   ~0 Pa off, 15-minute cycles) to production. Use this to prove the whole
   pipeline the day the boards arrive.
-- **`smartfilter-usb-pilot-v1.12.0.bin`** — real build for assembled units
+- **`smartfilter-usb-pilot-v1.12.1.bin`** — real build for assembled units
   with the SDP810 wired (I2C on pins 21/22).
 
-## v1.12.0 — batched uploads: 4-6x fewer requests (SHIP THIS ONE)
+## v1.12.1 — Nordic Arch setup portal (SHIP THIS ONE)
+
+Cosmetic + encoding patch, no behavior change. The captive-portal setup
+page now matches the site's branding (paper background, white bordered
+card, sage pill button, serif heading, MYSMARTFILTER eyebrow) instead of
+the generic purple-gradient template, and declares `charset=utf-8` —
+fixing the mojibake heading ("ðŸ"§") that Apple's captive view showed.
+Toolchain note: `platformio.ini` now pins `espressif32@6.9.0` (Arduino
+core 2.x); an unpinned install pulled core 3.x, whose renamed watchdog
+and LEDC APIs don't compile this codebase. Porting to core 3.x is a
+separate, deliberate task.
+
+## v1.12.0 — batched uploads: 4-6x fewer requests
 
 One HTTPS request per reading (~6/min while the blower ran) was the
 dominant serverless-compute cost — the thing that blew through Vercel's
