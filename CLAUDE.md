@@ -111,6 +111,14 @@ current status.** Progress dashboard artifact: "MySmartFilter · Launch Control"
 
 - Prod deploys: merge to main → Vercel auto-builds. DB columns must be added
   (Neon SQL editor) BEFORE merging code that uses them.
+- EVERY merge to main must be deploy-verified (watch /api/health until the
+  commit SHA appears) — including "docs/hardware-only" merges: any committed
+  .js/.ts anywhere in the repo is type-checked by the Next build (tsconfig
+  includes **/*.js with checkJs), and a failing build silently leaves prod
+  on the last good deploy (Nov 29-Dec 25 2026 incident: hardware tooling
+  script broke every build for a month; UptimeRobot stayed green because
+  the old deploy kept serving). hardware/ and esp32/ are now tsconfig-
+  excluded; keep new tooling dirs out of the app's type-check too.
 - User is new to dev tooling — give browser-based steps, avoid assuming
   terminal fluency; explain what each step does in plain language.
 - Emails: Nordic-light HTML templates (paper #faf8f5 bg, white card with
