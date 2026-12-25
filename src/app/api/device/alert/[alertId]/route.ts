@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
+import { ownerWhere } from "~/lib/admin-access";
 
 // PATCH: Update alert status (dismiss or manual_ordered)
 export async function PATCH(
@@ -27,11 +28,11 @@ export async function PATCH(
       );
     }
 
-    // Find alert and verify ownership
+    // Find alert and verify ownership (admins: support access to any alert)
     const alert = await db.filterAlert.findFirst({
       where: {
         id: alertId,
-        userId: session.user.id,
+        ...(await ownerWhere(session.user.id)),
       },
       include: { device: true },
     });
@@ -43,8 +44,9 @@ export async function PATCH(
       );
     }
 
-    // Double-check device ownership
-    if (alert.device.userId !== session.user.id) {
+    // Double-check device ownership (same admin bypass)
+    const ow = await ownerWhere(session.user.id);
+    if (ow.userId && alert.device.userId !== ow.userId) {
       return NextResponse.json(
         { error: "Unauthorized" },
         { status: 403 }

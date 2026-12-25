@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
+import { ownerWhere } from "~/lib/admin-access";
 import { getOrCreateDeviceLocation, fetchOutdoorHourly } from "~/lib/weather";
 
 interface Params {
@@ -21,8 +22,11 @@ export async function GET(req: NextRequest, { params }: Params) {
 
   const { deviceId: idParam } = await params;
   const device = await db.device.findFirst({
-    where: { userId: session.user.id, OR: [{ id: idParam }, { deviceId: idParam }] },
-    select: { deviceId: true },
+    where: {
+      ...(await ownerWhere(session.user.id)),
+      OR: [{ id: idParam }, { deviceId: idParam }],
+    },
+    select: { deviceId: true, userId: true },
   });
   if (!device) {
     return NextResponse.json({ error: "Device not found" }, { status: 404 });
@@ -35,7 +39,11 @@ export async function GET(req: NextRequest, { params }: Params) {
     return NextResponse.json({ error: "Invalid time range" }, { status: 400 });
   }
 
-  const location = await getOrCreateDeviceLocation(device.deviceId, session.user.id);
+  // Geocode against the device OWNER's address (matters when an admin views)
+  const location = await getOrCreateDeviceLocation(
+    device.deviceId,
+    device.userId ?? session.user.id,
+  );
   if (!location) {
     return NextResponse.json({ available: false, reason: "no-address" });
   }

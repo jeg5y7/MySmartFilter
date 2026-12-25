@@ -14,6 +14,7 @@ import { computeAirflowImpact } from "~/lib/airflow-impact";
 import { airflowFromCurve } from "~/lib/filter-curves";
 import { LocalTime } from "~/app/_components/local-time";
 import { isAutoShipMember } from "~/lib/membership";
+import { isAdminUser } from "~/lib/admin-access";
 import { suggestedRateForState } from "~/lib/electricity-rates";
 
 interface DevicePageProps {
@@ -28,10 +29,12 @@ export default async function DevicePage({ params }: DevicePageProps) {
     redirect("/api/auth/signin");
   }
 
+  // Admins can open any device (support view from the admin directory)
+  const admin = await isAdminUser(session.user.id);
   const device = await db.device.findFirst({
     where: {
       id,
-      userId: session.user.id,
+      ...(admin ? {} : { userId: session.user.id }),
     },
     include: {
       filterPreferences: {
@@ -60,7 +63,8 @@ export default async function DevicePage({ params }: DevicePageProps) {
   });
 
   const preference = device.filterPreferences[0];
-  const autoShip = await isAutoShipMember(session.user.id);
+  // Admins see the full (member-tier) view regardless of their own plan
+  const autoShip = admin || (await isAutoShipMember(session.user.id));
 
   // Filter-as-flowmeter: latest airflow calibration from a fresh-filter
   // install (only exists once a real manufacturer curve is on file)

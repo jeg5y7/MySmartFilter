@@ -179,6 +179,16 @@ Software side can spec; physical work is on the founder:
   the existing tube holes and connects by a latching JST-PH pigtail,
   matching the pilot's proven geometry. Replaces the dev-board +
   hand-soldered loom.
+- **Zoned systems (field discovery 2026-12, Fred's Heartwood unit):** the
+  system has two zones with supply-side dampers, so airflow across the one
+  filter changes with damper position even at constant blower output — ΔP
+  readings land in distinct per-zone-state plateaus (multi-modal), like a
+  heating/cooling mode split but driven by zone calls. Implications: the
+  dry-window median can hop between plateaus day to day (trend line jitter
+  that is NOT filter loading), and baseline/threshold logic should
+  eventually cluster readings by mode (zone state) before trending. Watch
+  Heartwood's daily bars for bimodality; a per-mode baseline is the same
+  machinery the heating/cooling split needs — build once, cover both.
 - **Acoustic anomaly detection (Rev B hardware):** ~$0.50 MEMS mic on the
   monitor. On-device feature extraction only (band energies/levels — NEVER
   raw audio off the device; privacy stance worth advertising). Learn each
