@@ -208,10 +208,16 @@ export function AdminFleet({
                 return (
                   <tr key={d.id} className="border-t border-mist hover:bg-paper">
                     <td className="px-5 py-3">
-                      <div className="text-ink font-medium">
-                        {d.name ?? d.deviceId}
-                      </div>
-                      <span className="inline-block rounded bg-mist px-1.5 py-0.5 text-xs text-faint font-mono">{d.deviceId}</span>
+                      <a
+                        href={`/devices/${d.id}`}
+                        className="group block"
+                        title="Open device data"
+                      >
+                        <div className="text-ink font-medium group-hover:text-clay group-hover:underline underline-offset-2">
+                          {d.name ?? d.deviceId}
+                        </div>
+                        <span className="inline-block rounded bg-mist px-1.5 py-0.5 text-xs text-faint font-mono">{d.deviceId}</span>
+                      </a>
                     </td>
                     <td className="px-3 py-3 text-body">{d.ownerEmail ?? "—"}</td>
                     <td className="px-3 py-3">

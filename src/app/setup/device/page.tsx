@@ -12,6 +12,19 @@ type Step = 1 | 2 | 3 | 4;
 // Legacy/pre-pilot units used SF + 14 random characters — accept both.
 const DEVICE_ID_REGEX = /^SF[A-Za-z0-9]{12,14}$/i;
 
+// QR labels encode the full registration URL
+// (mysmartfilter.com/setup/device?device=SF…), while the monitor's setup
+// screen shows the bare ID — accept either from a scan.
+function extractDeviceId(text: string): string | null {
+  const direct = text.trim().toUpperCase();
+  if (DEVICE_ID_REGEX.test(direct)) return direct;
+  const m =
+    /[?&](?:device|id)=(SF[A-Za-z0-9]{12,14})/i.exec(text) ??
+    /\b(SF[A-Fa-f0-9]{12})\b/.exec(text);
+  const id = m?.[1]?.toUpperCase();
+  return id && DEVICE_ID_REGEX.test(id) ? id : null;
+}
+
 // ─── Progress Bar ─────────────────────────────────────────────────────────────
 
 function StepProgress({ current }: { current: Step }) {
@@ -250,7 +263,9 @@ function Step2IdentifyDevice({
 
         if (!res.ok) {
           setError(
-            data.error ?? "Device not found. Check the ID and try again.",
+            res.status === 401
+              ? "SIGN_IN_REQUIRED"
+              : (data.error ?? "Device not found. Check the ID and try again."),
           );
           setScanned(false);
           return;
@@ -278,8 +293,8 @@ function Step2IdentifyDevice({
   const handleQRScan = useCallback(
     (result: string) => {
       if (scanned || loading) return;
-      const id = result.trim().toUpperCase();
-      if (!DEVICE_ID_REGEX.test(id)) return; // ignore non-device QR codes
+      const id = extractDeviceId(result);
+      if (!id) return; // ignore non-device QR codes
       setScanned(true);
       setDeviceId(id);
       void provision(id);
@@ -401,11 +416,21 @@ function Step2IdentifyDevice({
       )}
 
       {/* Error */}
-      {error && (
+      {error === "SIGN_IN_REQUIRED" ? (
+        <div className="mb-4 p-3 bg-sagemist border border-sage/30 rounded-2xl text-sm text-body">
+          You&apos;ll need to sign in to link this monitor to your account.
+          <Link
+            href="/signin"
+            className="block mt-2 text-sage font-semibold underline underline-offset-2"
+          >
+            Sign in, then come back and scan again →
+          </Link>
+        </div>
+      ) : error ? (
         <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-2xl text-red-700 text-sm">
           ⚠️ {error}
         </div>
-      )}
+      ) : null}
 
       {/* Connect button (manual mode only) */}
       {mode === "manual" && (
@@ -798,6 +823,18 @@ export default function DeviceSetupPage() {
   const [step, setStep] = useState<Step>(1);
   const [sessionToken, setSessionToken] = useState("");
   const [provisionedDeviceId, setProvisionedDeviceId] = useState("");
+
+  // Arriving from a QR label (?device=SF…): the device is clearly powered
+  // on, so jump straight to the Identify step with the ID prefilled.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const fromUrl = (params.get("device") ?? params.get("id"))
+      ?.trim()
+      .toUpperCase();
+    if (fromUrl && DEVICE_ID_REGEX.test(fromUrl)) {
+      setStep(2);
+    }
+  }, []);
 
   const handleStep2Complete = (token: string, devId: string) => {
     setSessionToken(token);

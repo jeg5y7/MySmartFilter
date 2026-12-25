@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
+import { ownerWhere } from "~/lib/admin-access";
 
 // GET: Get device details
 export async function GET(
@@ -21,7 +22,7 @@ export async function GET(
 
     // Get device details (deviceId param is the cuid Device.id)
     const device = await db.device.findFirst({
-      where: { id: deviceId, userId: session.user.id },
+      where: { id: deviceId, ...(await ownerWhere(session.user.id)) },
       include: {
         sensorReadings: {
           take: 10,
@@ -97,7 +98,7 @@ export async function PUT(
 
     // Check if device exists and user owns it (deviceId param is the cuid Device.id)
     const device = await db.device.findFirst({
-      where: { id: deviceId, userId: session.user.id },
+      where: { id: deviceId, ...(await ownerWhere(session.user.id)) },
     });
 
     if (!device) {
@@ -216,7 +217,7 @@ export async function DELETE(
 
     // Check if device exists and user owns it (deviceId param is the cuid Device.id)
     const device = await db.device.findFirst({
-      where: { id: deviceId, userId: session.user.id },
+      where: { id: deviceId, ...(await ownerWhere(session.user.id)) },
     });
 
     if (!device) {

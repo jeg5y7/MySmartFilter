@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
 import { isAutoShipMember } from "~/lib/membership";
+import { isAdminUser } from "~/lib/admin-access";
 
 const MAX_ROWS = 10000;
 
@@ -18,8 +19,9 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // Historical export is a Filter AutoShip feature
-  if (!(await isAutoShipMember(session.user.id))) {
+  // Historical export is a Filter AutoShip feature (admins: support access)
+  const admin = await isAdminUser(session.user.id);
+  if (!admin && !(await isAutoShipMember(session.user.id))) {
     return NextResponse.json(
       {
         error:
@@ -45,10 +47,10 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Invalid endDate" }, { status: 400 });
   }
 
-  // If deviceId provided, verify it belongs to the user
+  // If deviceId provided, verify it belongs to the user (admins: any device)
   if (deviceId) {
     const device = await db.device.findFirst({
-      where: { deviceId, userId: session.user.id },
+      where: { deviceId, ...(admin ? {} : { userId: session.user.id }) },
     });
     if (!device) {
       return NextResponse.json({ error: "Device not found" }, { status: 404 });
@@ -57,7 +59,8 @@ export async function GET(req: NextRequest) {
 
   const readings = await db.sensorReading.findMany({
     where: {
-      userId: session.user.id,
+      // Admin + explicit device: the device owner's readings, not the admin's
+      ...(admin && deviceId ? {} : { userId: session.user.id }),
       ...(deviceId && { deviceId }),
       ...((startDate ?? endDate) ? {
         timestamp: {

@@ -46,7 +46,7 @@ export default async function AdminUsersPage({
       shippingCity: true,
       shippingState: true,
       devices: {
-        select: { deviceId: true, name: true, lastSeen: true, status: true },
+        select: { id: true, deviceId: true, name: true, lastSeen: true, status: true },
       },
       filterPreferences: {
         where: { autoOrderEnabled: true },
@@ -156,13 +156,15 @@ export default async function AdminUsersPage({
                         ) : (
                           <div className="flex flex-col gap-1">
                             {u.devices.map((d) => (
-                              <span
+                              <a
                                 key={d.deviceId}
-                                className="inline-block rounded bg-mist px-1.5 py-0.5 text-xs font-mono text-body"
+                                href={`/devices/${d.id}`}
+                                title="Open device data"
+                                className="inline-block rounded bg-mist px-1.5 py-0.5 text-xs font-mono text-body hover:bg-sagemist hover:text-sage-deep transition-colors"
                               >
                                 {d.deviceId}
                                 {d.status.startsWith("error") ? " ⚠" : ""}
-                              </span>
+                              </a>
                             ))}
                           </div>
                         )}
