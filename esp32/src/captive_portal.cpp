@@ -336,103 +336,126 @@ const char SETUP_HTML[] PROGMEM = R"rawliteral(
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Smart Filter Setup</title>
     <style>
+        /* Nordic Arch (light) — mirrors the site + email palette. Served
+           offline from the monitor, so system fonts only. */
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             margin: 0;
             padding: 20px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #faf8f5;
+            color: #1c1b18;
             min-height: 100vh;
         }
         .container {
             max-width: 400px;
             margin: 0 auto;
-            background: white;
-            padding: 30px;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            background: #ffffff;
+            padding: 28px;
+            border-radius: 24px;
+            border: 1px solid #eeebe4;
+        }
+        .brand {
+            color: #3e8a72;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            margin: 0 0 6px 0;
         }
         h1 {
-            color: #333;
-            margin: 0 0 10px 0;
+            color: #1c1b18;
+            margin: 0 0 8px 0;
             font-size: 28px;
+            font-weight: 400;
+            font-family: Georgia, 'Times New Roman', serif;
         }
         .subtitle {
-            color: #666;
-            margin-bottom: 30px;
+            color: #55524a;
+            margin: 0 0 24px 0;
             font-size: 14px;
         }
         .status {
-            background: #f0f9ff;
-            border-left: 4px solid #3b82f6;
+            background: #e7efe9;
+            border-left: 4px solid #3e8a72;
             padding: 12px;
             margin-bottom: 20px;
-            border-radius: 4px;
+            border-radius: 10px;
         }
         input[type="text"], input[type="password"] {
             width: 100%;
-            padding: 12px;
+            padding: 12px 14px;
             margin: 8px 0;
-            border: 2px solid #e5e7eb;
-            border-radius: 8px;
+            border: 2px solid #eeebe4;
+            border-radius: 12px;
             font-size: 16px;
+            background: #faf8f5;
+            color: #1c1b18;
             transition: border-color 0.3s;
             box-sizing: border-box;
         }
         input:focus {
             outline: none;
-            border-color: #3b82f6;
+            border-color: #3e8a72;
+            background: #ffffff;
         }
         label {
             display: block;
             margin-top: 15px;
-            color: #374151;
-            font-weight: 500;
-            font-size: 14px;
+            color: #55524a;
+            font-weight: 600;
+            font-size: 13px;
+            letter-spacing: 0.3px;
         }
         button {
             width: 100%;
             padding: 14px;
             margin-top: 20px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
+            background: #3e8a72;
+            color: #ffffff;
             border: none;
-            border-radius: 8px;
+            border-radius: 9999px;
             font-size: 16px;
             font-weight: 600;
             cursor: pointer;
-            transition: transform 0.2s;
+            transition: background 0.2s;
         }
         button:hover {
-            transform: translateY(-2px);
+            background: #2e6c59;
         }
         button:disabled {
             opacity: 0.5;
             cursor: not-allowed;
         }
         .device-id {
-            background: #f3f4f6;
+            background: #faf8f5;
+            border: 1px solid #eeebe4;
             padding: 10px;
-            border-radius: 6px;
-            font-family: monospace;
-            margin: 10px 0;
+            border-radius: 8px;
+            font-family: ui-monospace, Menlo, monospace;
+            margin: 8px 0 2px 0;
             word-break: break-all;
+            color: #1c1b18;
         }
         .step {
-            background: #fef3c7;
-            border: 1px solid #fbbf24;
-            padding: 15px;
-            border-radius: 8px;
+            background: #faf3ec;
+            border: 1px solid #e8cdb4;
+            color: #55524a;
+            padding: 14px;
+            border-radius: 12px;
             margin: 20px 0;
+            font-size: 14px;
         }
+        .step strong { color: #b9652f; }
         .spinner {
             display: none;
             width: 20px;
             height: 20px;
-            border: 3px solid #f3f3f3;
-            border-top: 3px solid #667eea;
+            border: 3px solid #eeebe4;
+            border-top: 3px solid #3e8a72;
             border-radius: 50%;
             animation: spin 1s linear infinite;
             margin: 20px auto;
@@ -442,12 +465,12 @@ const char SETUP_HTML[] PROGMEM = R"rawliteral(
             100% { transform: rotate(360deg); }
         }
         .error {
-            color: #ef4444;
+            color: #dc2626;
             font-size: 14px;
             margin-top: 5px;
         }
         .success {
-            color: #10b981;
+            color: #3e8a72;
             font-size: 14px;
             margin-top: 5px;
         }
@@ -455,27 +478,29 @@ const char SETUP_HTML[] PROGMEM = R"rawliteral(
             margin: 10px 0;
         }
         .network-item {
-            padding: 10px;
-            margin: 5px 0;
-            border: 2px solid #e5e7eb;
-            border-radius: 8px;
+            padding: 11px 14px;
+            margin: 6px 0;
+            border: 2px solid #eeebe4;
+            border-radius: 12px;
             cursor: pointer;
-            transition: all 0.3s;
+            background: #ffffff;
+            transition: all 0.2s;
         }
         .network-item:hover {
-            border-color: #3b82f6;
-            background: #f0f9ff;
+            border-color: #3e8a72;
+            background: #e7efe9;
         }
         .signal-strength {
             float: right;
-            color: #666;
+            color: #8a867c;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>🔧 Smart Filter Setup</h1>
-        <p class="subtitle">Connect your filter monitor to WiFi</p>
+        <p class="brand">MySmartFilter</p>
+        <h1>Monitor setup</h1>
+        <p class="subtitle">Connect your smart filter monitor to WiFi</p>
         
         <div class="status">
             <strong>Device ID:</strong>
