@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { filterProductLabel, AUTOSHIP_BLURB } from "~/lib/filter-label";
 import { type FilterProduct } from "@prisma/client";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -252,7 +253,7 @@ export function DeviceSettings({
             </option>
             {filterProducts.map((product) => (
               <option key={product.id} value={product.id}>
-                {product.size} - {product.name} ({formatPrice(product.price)})
+                {filterProductLabel(product)} ({formatPrice(product.price)})
               </option>
             ))}
           </select>
@@ -268,7 +269,7 @@ export function DeviceSettings({
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
             <label className="text-sm font-medium text-body">
-              Auto-Order Replacement
+              Filter AutoShip
             </label>
             <button
               onClick={() => setAutoOrderEnabled(!autoOrderEnabled)}
@@ -285,15 +286,15 @@ export function DeviceSettings({
           </div>
           <p className="text-xs text-faint">
             {autoOrderEnabled
-              ? "When this device detects a clogged filter, we'll email you and automatically order a replacement after 24 hours unless you cancel."
-              : "Enable to automatically order replacement filters when needed."}
+              ? `Enrolled — ${AUTOSHIP_BLURB}`
+              : "Enroll to have replacement filters shipped automatically — AutoShip also unlocks your full history and energy-savings view."}
           </p>
         </div>
 
         {/* Auto-Order Info */}
         {autoOrderEnabled && (
           <div className="mb-6 p-4 bg-sagemist border border-sage/30 rounded-2xl">
-            <h3 className="text-sm font-medium text-sage-deep mb-2">How Auto-Order Works</h3>
+            <h3 className="text-sm font-medium text-sage-deep mb-2">How AutoShip works</h3>
             <ol className="text-xs text-sage-deep/80 space-y-1 list-decimal list-inside">
               <li>Device detects filter needs replacement</li>
               <li>You receive an email notification</li>

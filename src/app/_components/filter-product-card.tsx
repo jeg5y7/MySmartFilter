@@ -6,9 +6,11 @@ import { type FilterProduct } from "@prisma/client";
 interface FilterProductCardProps {
   product: FilterProduct;
   isLoggedIn: boolean;
+  /** This product is the user's enrolled Filter AutoShip selection */
+  isAutoShip?: boolean;
 }
 
-export function FilterProductCard({ product, isLoggedIn }: FilterProductCardProps) {
+export function FilterProductCard({ product, isLoggedIn, isAutoShip }: FilterProductCardProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [quantity, setQuantity] = useState(1);
 
@@ -72,17 +74,22 @@ export function FilterProductCard({ product, isLoggedIn }: FilterProductCardProp
         )}
       </div>
 
-      {/* Product Info */}
+      {/* Product Info — size + MERV lead, matching the Device Settings picker */}
       <div className="flex-grow">
-        <h3 className="text-lg font-semibold text-ink mb-1">{product.name}</h3>
-        <p className="text-2xl font-semibold text-body mb-2">
-          {product.size}
-        </p>
-        {product.merv && (
-          <span className="inline-block rounded-full bg-sagemist px-3 py-1 text-xs font-semibold text-sage-deep mb-2">
-            MERV {product.merv}
-          </span>
-        )}
+        <p className="text-2xl font-semibold text-ink mb-1">{product.size}</p>
+        <div className="flex flex-wrap items-center gap-2 mb-2">
+          {product.merv && (
+            <span className="inline-block rounded-full bg-sagemist px-3 py-1 text-xs font-semibold text-sage-deep">
+              MERV {product.merv}
+            </span>
+          )}
+          {isAutoShip && (
+            <span className="inline-block rounded-full bg-sage px-3 py-1 text-xs font-semibold text-white">
+              ✓ Your AutoShip filter
+            </span>
+          )}
+        </div>
+        <h3 className="text-base font-semibold text-body mb-1">{product.name}</h3>
         {product.description && (
           <p className="text-faint text-sm mb-4">{product.description}</p>
         )}

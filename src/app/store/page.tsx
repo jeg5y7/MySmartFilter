@@ -3,6 +3,7 @@ import { auth } from "~/server/auth";
 import { db } from "~/server/db";
 import { FilterProductCard } from "~/app/_components/filter-product-card";
 import { MonitorProductCard } from "~/app/_components/monitor-product-card";
+import { filterProductLabel, AUTOSHIP_BLURB } from "~/lib/filter-label";
 
 export default async function StorePage() {
   const session = await auth();
@@ -12,6 +13,22 @@ export default async function StorePage() {
   });
   const monitor = allProducts.find((p) => p.productType === "monitor") ?? null;
   const products = allProducts.filter((p) => p.productType !== "monitor");
+
+  // AutoShip enrollment — so the store shows the same status Device
+  // Settings does (same program, same words, same filter)
+  const autoShipPrefs = session?.user?.id
+    ? await db.userFilterPreference.findMany({
+        where: { userId: session.user.id, autoOrderEnabled: true },
+        select: {
+          filterProductId: true,
+          filterProduct: { select: { size: true, merv: true, name: true } },
+          device: { select: { name: true, deviceId: true } },
+        },
+      })
+    : [];
+  const autoShipProductIds = new Set(
+    autoShipPrefs.map((p) => p.filterProductId),
+  );
 
   return (
     <main className="min-h-screen bg-paper">
@@ -89,27 +106,49 @@ export default async function StorePage() {
                 key={product.id}
                 product={product}
                 isLoggedIn={!!session?.user}
+                isAutoShip={autoShipProductIds.has(product.id)}
               />
             ))}
           </div>
         )}
 
-        {/* Auto-Order Info */}
+        {/* Filter AutoShip — same program, same words as Device Settings */}
         {session?.user && (
           <div className="mt-12 rounded-[24px] border border-mist bg-card p-6">
             <h3 className="text-lg font-semibold text-ink mb-3">
-              🔄 Auto-Order Feature
+              🔄 Filter AutoShip
             </h3>
+            {autoShipPrefs.length > 0 ? (
+              <div className="mb-4 space-y-1">
+                {autoShipPrefs.map((p, i) => (
+                  <p key={i} className="text-sm text-sage-deep">
+                    <span className="mr-1.5 inline-block rounded-full bg-sagemist px-2 py-0.5 text-xs font-semibold">
+                      Enrolled
+                    </span>
+                    {filterProductLabel(p.filterProduct)}
+                    {p.device
+                      ? ` ships automatically for ${p.device.name ?? p.device.deviceId}.`
+                      : " ships automatically."}
+                  </p>
+                ))}
+              </div>
+            ) : (
+              <p className="mb-2 text-sm text-faint">
+                <span className="mr-1.5 inline-block rounded-full bg-mist px-2 py-0.5 text-xs font-semibold text-body">
+                  Not enrolled
+                </span>
+                Turn on AutoShip in Device Settings to enroll.
+              </p>
+            )}
             <p className="text-body text-sm mb-4">
-              Enable auto-order on your devices and we&apos;ll automatically order a replacement
-              filter when your Smart Filter detects reduced airflow. You&apos;ll receive an email
-              notification before any order is placed, giving you time to cancel if needed.
+              {AUTOSHIP_BLURB} AutoShip also unlocks your full history and
+              energy-savings view.
             </p>
             <Link
               href="/devices"
               className="inline-flex items-center gap-2 text-sage hover:text-sage-deep text-sm underline-offset-2 hover:underline"
             >
-              Configure auto-order in Device Settings →
+              Manage AutoShip in Device Settings →
             </Link>
           </div>
         )}

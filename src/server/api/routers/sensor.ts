@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 import { isAutoShipMember, FREE_HISTORY_WINDOW_MS } from "~/lib/membership";
+import { isAdminUser } from "~/lib/admin-access";
 
 export const sensorRouter = createTRPCRouter({
   // Ingest happens via POST /api/sensor with device-token auth — no public
@@ -27,9 +28,11 @@ export const sensorRouter = createTRPCRouter({
       sensorType: z.string().optional(),
     }))
     .query(async ({ ctx, input }) => {
+      // Admins can read any device's stream (support view)
+      const admin = await isAdminUser(ctx.session.user.id);
       return ctx.db.sensorReading.findMany({
-        where: { 
-          userId: ctx.session.user.id,
+        where: {
+          ...(admin ? {} : { userId: ctx.session.user.id }),
           deviceId: input.deviceId,
           ...(input.sensorType && { sensorType: input.sensorType }),
         },
@@ -50,14 +53,16 @@ export const sensorRouter = createTRPCRouter({
     }))
     .query(async ({ ctx, input }) => {
       let startDate = input.startDate;
-      const member = await isAutoShipMember(ctx.session.user.id);
+      const admin = await isAdminUser(ctx.session.user.id);
+      const member = admin || (await isAutoShipMember(ctx.session.user.id));
       if (!member) {
         const floor = new Date(Date.now() - FREE_HISTORY_WINDOW_MS);
         if (startDate < floor) startDate = floor;
       }
       return ctx.db.sensorReading.findMany({
         where: {
-          userId: ctx.session.user.id,
+          // Admin + explicit device: that device's stream, whoever owns it
+          ...(admin && input.deviceId ? {} : { userId: ctx.session.user.id }),
           timestamp: {
             gte: startDate,
             lte: input.endDate,
@@ -78,8 +83,12 @@ export const sensorRouter = createTRPCRouter({
   getSensorTypes: protectedProcedure
     .input(z.object({ deviceId: z.string() }))
     .query(async ({ ctx, input }) => {
+      const admin = await isAdminUser(ctx.session.user.id);
       const rows = await ctx.db.sensorReading.findMany({
-        where: { userId: ctx.session.user.id, deviceId: input.deviceId },
+        where: {
+          ...(admin ? {} : { userId: ctx.session.user.id }),
+          deviceId: input.deviceId,
+        },
         select: { sensorType: true },
         distinct: ["sensorType"],
       });
