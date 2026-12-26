@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
+import { isAdminUser } from "~/lib/admin-access";
 import type { FilterAlert } from "@prisma/client";
 
 export const deviceRouter = createTRPCRouter({
@@ -40,11 +41,13 @@ export const deviceRouter = createTRPCRouter({
   getAlerts: protectedProcedure
     .input(z.object({ deviceId: z.string(), limit: z.number().default(10) }))
     .query(async ({ ctx, input }): Promise<FilterAlert[]> => {
-      // Verify device ownership (deviceId here is the cuid Device.id)
+      // Verify device ownership (deviceId here is the cuid Device.id);
+      // admins can view any device's alert history (support view)
+      const admin = await isAdminUser(ctx.session.user.id);
       const device = await ctx.db.device.findFirst({
         where: {
           id: input.deviceId,
-          userId: ctx.session.user.id,
+          ...(admin ? {} : { userId: ctx.session.user.id }),
         },
       });
 
