@@ -119,8 +119,8 @@ export default function InstallPage() {
             title="Upflow, vertical filter beside the blower"
             diagram={<SetupRender src="/install/upflow-vertical.png" alt="Upflow furnace where the return drop elbows into the cabinet base and the filter stands upright beside the blower housing: monitor on the blower door, one tube to the return drop above the elbow, one to the door beside the filter" />}
             steps={[
-              <>The return duct drops down beside the furnace and turns into the <strong className="text-ink">cabinet base</strong>; the filter stands <strong className="text-ink">upright in a rack right next to the blower</strong>.</>,
-              <><strong className="text-ink">Tap A:</strong> drill the return drop about a foot above the elbow.</>,
+              <>The return duct drops down beside the furnace into a <strong className="text-ink">filter rack of its own</strong>; the filter stands <strong className="text-ink">upright between the rack and the blower</strong>.</>,
+              <><strong className="text-ink">Tap A:</strong> drill the rack (or the drop above it) on the return side of the filter.</>,
               <><strong className="text-ink">Tap B:</strong> drill the blower door a few inches past the filter.</>,
               <>Mount the monitor wherever the tubes and power cord reach — this is how the pilot unit is installed.</>,
             ]}
