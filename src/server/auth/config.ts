@@ -3,6 +3,7 @@ import Resend from "next-auth/providers/resend";
 
 import { db } from "~/server/db";
 import { CustomPrismaAdapter } from "./prisma-adapter";
+import Google from "next-auth/providers/google";
 
 /**
  * Module augmentation for `next-auth` types. Allows us to add custom properties to the `session`
@@ -95,6 +96,15 @@ export const authConfig = {
             throw new Error(`Magic-link email failed: ${res.status}`);
           }
         },
+      })
+    ] : []),
+    // Google sign-in: active once AUTH_GOOGLE_ID / AUTH_GOOGLE_SECRET are
+    // set (Vercel env). Google verifies email ownership, so linking a
+    // Google login to an existing magic-link account by email is safe —
+    // without it, existing users would hit OAuthAccountNotLinked.
+    ...(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET ? [
+      Google({
+        allowDangerousEmailAccountLinking: true,
       })
     ] : []),
   ],
