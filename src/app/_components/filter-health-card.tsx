@@ -12,6 +12,8 @@ interface FilterHealthCardProps {
   filterInstalledAt: string | null; // ISO string (serialized from server)
   filterPriceCents: number | null; // preferred filter price, null if no preference
   filterName: string | null;
+  /** Viewers (household shares) see the card but not the replace action */
+  canManage?: boolean;
 }
 
 const fmtUsd = (cents: number) => `$${(cents / 100).toFixed(2)}`;
@@ -25,6 +27,7 @@ export function FilterHealthCard({
   filterInstalledAt,
   filterPriceCents,
   filterName,
+  canManage = true,
 }: FilterHealthCardProps) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
@@ -134,6 +137,7 @@ export function FilterHealthCard({
         </p>
       )}
 
+      {canManage && (
       <div className="mt-5 pt-4 border-t border-mist">
         {!confirming ? (
           <button
@@ -165,6 +169,7 @@ export function FilterHealthCard({
         )}
         {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
       </div>
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { auth } from "~/server/auth";
 import { db } from "~/server/db";
 import { isAutoShipMember } from "~/lib/membership";
 import { isAdminUser } from "~/lib/admin-access";
+import { accessibleDeviceWhere } from "~/lib/device-access";
 
 const MAX_ROWS = 10000;
 
@@ -19,9 +20,13 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // Historical export is a Filter AutoShip feature (admins: support access)
+  // Historical export is a Filter AutoShip feature (admins: support
+  // access; on a shared monitor the OWNER's enrollment decides, checked
+  // again after the device lookup below)
   const admin = await isAdminUser(session.user.id);
-  if (!admin && !(await isAutoShipMember(session.user.id))) {
+  const { searchParams: sp0 } = req.nextUrl;
+  const hasDevice = !!sp0.get("deviceId");
+  if (!admin && !hasDevice && !(await isAutoShipMember(session.user.id))) {
     return NextResponse.json(
       {
         error:
@@ -47,20 +52,34 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Invalid endDate" }, { status: 400 });
   }
 
-  // If deviceId provided, verify it belongs to the user (admins: any device)
+  // If deviceId provided: owner, household share, or admin may export
   if (deviceId) {
     const device = await db.device.findFirst({
-      where: { deviceId, ...(admin ? {} : { userId: session.user.id }) },
+      where: {
+        deviceId,
+        ...(admin ? {} : accessibleDeviceWhere(session.user.id)),
+      },
     });
     if (!device) {
       return NextResponse.json({ error: "Device not found" }, { status: 404 });
+    }
+    const tierUser = device.userId ?? session.user.id;
+    if (!admin && !(await isAutoShipMember(tierUser))) {
+      return NextResponse.json(
+        {
+          error:
+            "CSV export of history is included with Filter AutoShip. Enable Auto-Order on a filter preference to unlock it.",
+        },
+        { status: 403 }
+      );
     }
   }
 
   const readings = await db.sensorReading.findMany({
     where: {
-      // Admin + explicit device: the device owner's readings, not the admin's
-      ...(admin && deviceId ? {} : { userId: session.user.id }),
+      // With a device named, the access check above governs; readings
+      // belong to the owner, not the viewer
+      ...(deviceId ? {} : { userId: session.user.id }),
       ...(deviceId && { deviceId }),
       ...((startDate ?? endDate) ? {
         timestamp: {

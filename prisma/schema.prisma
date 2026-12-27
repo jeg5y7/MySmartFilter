@@ -90,6 +90,7 @@ model Device {
   user              User?                  @relation(fields: [userId], references: [id])
   sensorReadings    SensorReading[]
   filterPreferences UserFilterPreference[]
+  shares            DeviceShare[]
   filterAlerts      FilterAlert[]
 
   @@index([userId])
@@ -168,6 +169,7 @@ model User {
   sessions              Session[]
   orders                Order[]
   filterPreferences     UserFilterPreference[]
+  deviceShares          DeviceShare[]
   filterAlerts          FilterAlert[]
   apiKeys               ApiKey[]
   webhooks              Webhook[]
@@ -475,4 +477,27 @@ model Waitlist {
   zip       String?
   source    String?
   createdAt DateTime @default(now())
+}
+
+// Household sharing: a second login (spouse, roommate, property manager)
+// gets access to a monitor. Invited by email; userId fills in the first
+// time that email signs in ("claimed"). role: "viewer" sees everything,
+// "manager" can also change settings. The AutoShip tier of a shared
+// monitor always follows the OWNER's enrollment.
+model DeviceShare {
+  id          String    @id @default(cuid())
+  deviceId    String // Device.id (cuid)
+  email       String // invitee email, lowercased
+  userId      String? // set on claim
+  role        String    @default("viewer")
+  invitedById String
+  createdAt   DateTime  @default(now())
+  claimedAt   DateTime?
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  user   User?  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([deviceId, email])
+  @@index([email])
+  @@index([userId])
 }

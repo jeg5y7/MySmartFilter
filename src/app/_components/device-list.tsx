@@ -156,6 +156,11 @@ export function DeviceList() {
                 {device.location && (
                   <p className="text-sm text-faint truncate">{device.location}</p>
                 )}
+                {device.sharedFrom && (
+                  <span className="mt-1 inline-block rounded-full bg-sagemist px-2 py-0.5 text-[11px] font-semibold text-sage-deep">
+                    Shared by {device.sharedFrom}
+                  </span>
+                )}
               </div>
 
               <div className="flex flex-col items-end gap-1 flex-shrink-0">

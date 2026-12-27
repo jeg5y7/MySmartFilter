@@ -2,6 +2,7 @@ import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 import { isAutoShipMember, FREE_HISTORY_WINDOW_MS } from "~/lib/membership";
 import { isAdminUser } from "~/lib/admin-access";
+import { accessibleDeviceWhere } from "~/lib/device-access";
 
 export const sensorRouter = createTRPCRouter({
   // Ingest happens via POST /api/sensor with device-token auth — no public
@@ -29,11 +30,18 @@ export const sensorRouter = createTRPCRouter({
       sensorType: z.string().optional(),
     }))
     .query(async ({ ctx, input }) => {
-      // Admins can read any device's stream (support view)
+      // Owner, household share, or admin (support view)
       const admin = await isAdminUser(ctx.session.user.id);
+      const device = await ctx.db.device.findFirst({
+        where: {
+          deviceId: input.deviceId,
+          ...(admin ? {} : accessibleDeviceWhere(ctx.session.user.id)),
+        },
+        select: { id: true },
+      });
+      if (!device) return [];
       return ctx.db.sensorReading.findMany({
         where: {
-          ...(admin ? {} : { userId: ctx.session.user.id }),
           deviceId: input.deviceId,
           ...(input.sensorType && { sensorType: input.sensorType }),
         },
@@ -55,15 +63,31 @@ export const sensorRouter = createTRPCRouter({
     .query(async ({ ctx, input }) => {
       let startDate = input.startDate;
       const admin = await isAdminUser(ctx.session.user.id);
-      const member = admin || (await isAutoShipMember(ctx.session.user.id));
+
+      // With a device named: owner, household share, or admin may read,
+      // and the free-tier history clamp follows the OWNER's AutoShip
+      // enrollment (a shared monitor shows everyone the owner's tier).
+      let tierUserId = ctx.session.user.id;
+      if (input.deviceId) {
+        const device = await ctx.db.device.findFirst({
+          where: {
+            deviceId: input.deviceId,
+            ...(admin ? {} : accessibleDeviceWhere(ctx.session.user.id)),
+          },
+          select: { userId: true },
+        });
+        if (!device) return [];
+        tierUserId = device.userId ?? ctx.session.user.id;
+      }
+
+      const member = admin || (await isAutoShipMember(tierUserId));
       if (!member) {
         const floor = new Date(Date.now() - FREE_HISTORY_WINDOW_MS);
         if (startDate < floor) startDate = floor;
       }
       return ctx.db.sensorReading.findMany({
         where: {
-          // Admin + explicit device: that device's stream, whoever owns it
-          ...(admin && input.deviceId ? {} : { userId: ctx.session.user.id }),
+          ...(input.deviceId ? {} : { userId: ctx.session.user.id }),
           timestamp: {
             gte: startDate,
             lte: input.endDate,
@@ -85,11 +109,16 @@ export const sensorRouter = createTRPCRouter({
     .input(z.object({ deviceId: z.string() }))
     .query(async ({ ctx, input }) => {
       const admin = await isAdminUser(ctx.session.user.id);
-      const rows = await ctx.db.sensorReading.findMany({
+      const device = await ctx.db.device.findFirst({
         where: {
-          ...(admin ? {} : { userId: ctx.session.user.id }),
           deviceId: input.deviceId,
+          ...(admin ? {} : accessibleDeviceWhere(ctx.session.user.id)),
         },
+        select: { id: true },
+      });
+      if (!device) return [];
+      const rows = await ctx.db.sensorReading.findMany({
+        where: { deviceId: input.deviceId },
         select: { sensorType: true },
         distinct: ["sensorType"],
       });
