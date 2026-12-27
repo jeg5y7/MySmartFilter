@@ -15,6 +15,8 @@ import { airflowFromCurve } from "~/lib/filter-curves";
 import { LocalTime } from "~/app/_components/local-time";
 import { isAutoShipMember } from "~/lib/membership";
 import { isAdminUser } from "~/lib/admin-access";
+import { accessibleDeviceWhere } from "~/lib/device-access";
+import { DeviceSharePanel } from "~/app/_components/device-share-panel";
 import { suggestedRateForState } from "~/lib/electricity-rates";
 import { IconAlert } from "~/app/_components/icons";
 
@@ -30,12 +32,12 @@ export default async function DevicePage({ params }: DevicePageProps) {
     redirect("/api/auth/signin");
   }
 
-  // Admins can open any device (support view from the admin directory)
+  // Owner, household share, or admin (support view)
   const admin = await isAdminUser(session.user.id);
   const device = await db.device.findFirst({
     where: {
       id,
-      ...(admin ? {} : { userId: session.user.id }),
+      ...(admin ? {} : accessibleDeviceWhere(session.user.id)),
     },
     include: {
       filterPreferences: {
@@ -64,8 +66,28 @@ export default async function DevicePage({ params }: DevicePageProps) {
   });
 
   const preference = device.filterPreferences[0];
-  // Admins see the full (member-tier) view regardless of their own plan
-  const autoShip = admin || (await isAutoShipMember(session.user.id));
+
+  // Role drives what renders: viewers get the read-only page
+  const isOwner = device.userId === session.user.id;
+  const share = isOwner
+    ? null
+    : await db.deviceShare.findFirst({
+        where: { deviceId: device.id, userId: session.user.id },
+        select: { role: true },
+      });
+  const canManage = isOwner || admin || share?.role === "manager";
+  const owner = isOwner
+    ? null
+    : device.userId
+      ? await db.user.findUnique({
+          where: { id: device.userId },
+          select: { name: true, email: true },
+        })
+      : null;
+
+  // Tier follows the OWNER's enrollment on shared monitors (admins: full)
+  const autoShip =
+    admin || (await isAutoShipMember(device.userId ?? session.user.id));
 
   // Filter-as-flowmeter: latest airflow calibration from a fresh-filter
   // install (only exists once a real manufacturer curve is on file)
@@ -151,6 +173,11 @@ export default async function DevicePage({ params }: DevicePageProps) {
                   deviceId={device.deviceId}
                   deviceName={device.name ?? device.deviceId}
                 />
+              )}
+              {!isOwner && !admin && (
+                <span className="rounded-full bg-sagemist px-3 py-1.5 text-xs font-semibold text-sage-deep">
+                  Shared by {owner?.name ?? owner?.email ?? "the owner"}
+                </span>
               )}
               <Link
                 href="/devices"
@@ -246,6 +273,7 @@ export default async function DevicePage({ params }: DevicePageProps) {
             {/* Filter Health — energy-cost meter (Filter AutoShip feature) */}
             {autoShip ? (
               <FilterHealthCard
+                canManage={canManage}
                 deviceId={device.id}
                 blowerType={device.blowerType}
                 extraEnergyCostCents={device.extraEnergyCostCents}
@@ -325,7 +353,7 @@ export default async function DevicePage({ params }: DevicePageProps) {
                         >
                           Order Replacement Filter
                         </Link>
-                        <AlertActionButtons alertId={alert.id} />
+                        {canManage && <AlertActionButtons alertId={alert.id} />}
                       </div>
                     </div>
                   ))}
@@ -358,6 +386,19 @@ export default async function DevicePage({ params }: DevicePageProps) {
 
           {/* Settings Sidebar */}
           <div className="space-y-6">
+            {isOwner && (
+              <DeviceSharePanel
+                deviceId={device.id}
+                ownerLabel={session.user.name ?? session.user.email ?? "You"}
+              />
+            )}
+            {!canManage ? (
+              <div className="rounded-[24px] border border-mist bg-card p-6 text-sm text-faint">
+                You have view access to this monitor. Ask{" "}
+                {owner?.name ?? owner?.email ?? "the owner"} for manager
+                access to change its settings.
+              </div>
+            ) : (
             <DeviceSettings
               device={{
                 id: device.id,
@@ -385,6 +426,7 @@ export default async function DevicePage({ params }: DevicePageProps) {
                   : null
               }
             />
+            )}
           </div>
         </div>
       </div>

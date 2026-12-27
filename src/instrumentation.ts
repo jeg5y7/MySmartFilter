@@ -28,6 +28,27 @@ export async function register() {
       "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
       CONSTRAINT "FlowCalibration_pkey" PRIMARY KEY ("id")
     )`);
+    // Household sharing (see prisma DeviceShare model)
+    await db.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS "DeviceShare" (
+      "id" TEXT NOT NULL,
+      "deviceId" TEXT NOT NULL,
+      "email" TEXT NOT NULL,
+      "userId" TEXT,
+      "role" TEXT NOT NULL DEFAULT 'viewer',
+      "invitedById" TEXT NOT NULL,
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      "claimedAt" TIMESTAMP(3),
+      CONSTRAINT "DeviceShare_pkey" PRIMARY KEY ("id")
+    )`);
+    await db.$executeRawUnsafe(
+      `CREATE UNIQUE INDEX IF NOT EXISTS "DeviceShare_deviceId_email_key" ON "DeviceShare"("deviceId", "email")`
+    );
+    await db.$executeRawUnsafe(
+      `CREATE INDEX IF NOT EXISTS "DeviceShare_email_idx" ON "DeviceShare"("email")`
+    );
+    await db.$executeRawUnsafe(
+      `CREATE INDEX IF NOT EXISTS "DeviceShare_userId_idx" ON "DeviceShare"("userId")`
+    );
     await db.$executeRawUnsafe(
       `CREATE INDEX IF NOT EXISTS "FlowCalibration_deviceId_createdAt_idx" ON "FlowCalibration"("deviceId", "createdAt")`
     );

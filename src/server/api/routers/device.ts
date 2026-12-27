@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
-import { isAdminUser } from "~/lib/admin-access";
+import { accessibleDeviceWhere, deviceRole, claimPendingShares } from "~/lib/device-access";
 import type { FilterAlert } from "@prisma/client";
 
 export const deviceRouter = createTRPCRouter({
@@ -8,14 +8,18 @@ export const deviceRouter = createTRPCRouter({
    * Returns all devices owned by the current user, each with its latest sensor reading.
    */
   list: protectedProcedure.query(async ({ ctx }) => {
+    // Attach any household invites waiting on this email, then list owned
+    // AND shared monitors together.
+    await claimPendingShares(ctx.session.user.id, ctx.session.user.email);
     const devices = await ctx.db.device.findMany({
-      where: { userId: ctx.session.user.id },
+      where: accessibleDeviceWhere(ctx.session.user.id),
       orderBy: { createdAt: "desc" },
       include: {
         sensorReadings: {
           orderBy: { timestamp: "desc" },
           take: 1,
         },
+        user: { select: { name: true, email: true } },
       },
     });
 
@@ -32,8 +36,87 @@ export const deviceRouter = createTRPCRouter({
       baselineDeltaP: device.baselineDeltaP,
       createdAt: device.createdAt,
       latestReading: device.sensorReadings[0] ?? null,
+      sharedFrom:
+        device.userId === ctx.session.user.id
+          ? null
+          : (device.user?.name ?? device.user?.email ?? "another account"),
     }));
   }),
+
+  /** People with access to a monitor (owner only). */
+  shares: protectedProcedure
+    .input(z.object({ deviceId: z.string() }))
+    .query(async ({ ctx, input }) => {
+      const device = await ctx.db.device.findFirst({
+        where: { id: input.deviceId, userId: ctx.session.user.id },
+        select: { id: true },
+      });
+      if (!device) return [];
+      return ctx.db.deviceShare.findMany({
+        where: { deviceId: input.deviceId },
+        orderBy: { createdAt: "asc" },
+        select: {
+          id: true,
+          email: true,
+          role: true,
+          claimedAt: true,
+          user: { select: { name: true } },
+        },
+      });
+    }),
+
+  /** Invite someone to a monitor by email (owner only). */
+  shareAdd: protectedProcedure
+    .input(
+      z.object({
+        deviceId: z.string(),
+        email: z.string().email(),
+        role: z.enum(["viewer", "manager"]).default("viewer"),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const device = await ctx.db.device.findFirst({
+        where: { id: input.deviceId, userId: ctx.session.user.id },
+        select: { id: true },
+      });
+      if (!device) throw new Error("Monitor not found");
+      const email = input.email.trim().toLowerCase();
+      if (email === ctx.session.user.email?.toLowerCase()) {
+        throw new Error("That's your own email");
+      }
+      // If they already have an account, access is instant
+      const existing = await ctx.db.user.findUnique({
+        where: { email },
+        select: { id: true },
+      });
+      return ctx.db.deviceShare.upsert({
+        where: { deviceId_email: { deviceId: input.deviceId, email } },
+        update: { role: input.role },
+        create: {
+          deviceId: input.deviceId,
+          email,
+          role: input.role,
+          invitedById: ctx.session.user.id,
+          userId: existing?.id ?? null,
+          claimedAt: existing ? new Date() : null,
+        },
+      });
+    }),
+
+  /** Remove someone's access (owner only). */
+  shareRemove: protectedProcedure
+    .input(z.object({ shareId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const share = await ctx.db.deviceShare.findUnique({
+        where: { id: input.shareId },
+        select: { id: true, device: { select: { userId: true } } },
+      });
+      if (!share || share.device.userId !== ctx.session.user.id) {
+        throw new Error("Not found");
+      }
+      await ctx.db.deviceShare.delete({ where: { id: input.shareId } });
+      return { ok: true };
+    }),
 
   /**
    * Returns the last N alerts for a device, scoped to the current user.
@@ -43,18 +126,11 @@ export const deviceRouter = createTRPCRouter({
     .query(async ({ ctx, input }): Promise<FilterAlert[]> => {
       // Verify device ownership (deviceId here is the cuid Device.id);
       // admins can view any device's alert history (support view)
-      const admin = await isAdminUser(ctx.session.user.id);
-      const device = await ctx.db.device.findFirst({
-        where: {
-          id: input.deviceId,
-          ...(admin ? {} : { userId: ctx.session.user.id }),
-        },
-      });
-
-      if (!device) return [];
+      const role = await deviceRole(ctx.session.user.id, input.deviceId);
+      if (!role) return [];
 
       return ctx.db.filterAlert.findMany({
-        where: { deviceId: device.id },
+        where: { deviceId: input.deviceId },
         orderBy: { createdAt: "desc" },
         take: input.limit,
       });

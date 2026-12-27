@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
 import { ownerWhere } from "~/lib/admin-access";
+import { accessibleDeviceWhere } from "~/lib/device-access";
 import { getOrCreateDeviceLocation, fetchOutdoorHourly } from "~/lib/weather";
 
 interface Params {
@@ -21,10 +22,13 @@ export async function GET(req: NextRequest, { params }: Params) {
   }
 
   const { deviceId: idParam } = await params;
+  const admin = (await ownerWhere(session.user.id)).userId === undefined;
   const device = await db.device.findFirst({
     where: {
-      ...(await ownerWhere(session.user.id)),
-      OR: [{ id: idParam }, { deviceId: idParam }],
+      AND: [
+        { OR: [{ id: idParam }, { deviceId: idParam }] },
+        admin ? {} : accessibleDeviceWhere(session.user.id),
+      ],
     },
     select: { deviceId: true, userId: true },
   });
