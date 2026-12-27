@@ -217,7 +217,7 @@ export function ProfileSettings({ filterProducts }: { filterProducts: ProductOpt
           disabled={setDefaultPref.isPending || !selectedProduct}
           className="w-full rounded-full bg-sage py-3 font-semibold text-white transition-all hover:bg-sage-deep disabled:bg-sage/40 disabled:cursor-not-allowed"
         >
-          {setDefaultPref.isPending ? "Saving…" : prefSaved ? "✓ Saved!" : "Save Default Filter"}
+          {setDefaultPref.isPending ? "Saving…" : prefSaved ? "Saved" : "Save Default Filter"}
         </button>
         {setDefaultPref.error && (
           <p className="mt-3 text-sm text-red-600 text-center">

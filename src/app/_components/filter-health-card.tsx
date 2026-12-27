@@ -140,7 +140,7 @@ export function FilterHealthCard({
             onClick={() => setConfirming(true)}
             className="text-sm text-sage hover:text-sage-deep transition-colors"
           >
-            ✓ I just replaced this filter
+            I just replaced this filter
           </button>
         ) : (
           <div className="flex items-center gap-3">

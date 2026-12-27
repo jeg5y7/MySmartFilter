@@ -17,6 +17,7 @@ export const sensorRouter = createTRPCRouter({
         where: { userId: ctx.session.user.id },
         orderBy: { timestamp: "desc" },
         take: input.limit,
+        include: { device: { select: { id: true, name: true } } },
       });
     }),
 

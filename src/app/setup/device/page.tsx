@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { IconCheck } from "~/app/_components/icons";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -50,7 +51,7 @@ function StepProgress({ current }: { current: Step }) {
                     : "bg-mist text-faint"
                 }`}
               >
-                {current > s.n ? "✓" : s.n}
+                {current > s.n ? <IconCheck size={14} /> : s.n}
               </div>
               <span
                 className={`mt-1 text-xs whitespace-nowrap ${
@@ -341,7 +342,7 @@ function Step2IdentifyDevice({
               : "bg-card text-faint hover:text-ink"
           }`}
         >
-          📷 Scan QR Code
+          Scan QR code
         </button>
         <button
           onClick={() => {
@@ -354,14 +355,14 @@ function Step2IdentifyDevice({
               : "bg-card text-faint hover:text-ink"
           }`}
         >
-          ✏️ Enter Manually
+          Enter manually
         </button>
       </div>
 
       {/* Camera error banner */}
       {cameraError && (
         <div className="mb-4 p-3 bg-clay/10 border border-clay/30 rounded-2xl text-clay text-sm">
-          📵 {cameraError}
+          {cameraError}
         </div>
       )}
 
@@ -428,7 +429,7 @@ function Step2IdentifyDevice({
         </div>
       ) : error ? (
         <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-2xl text-red-700 text-sm">
-          ⚠️ {error}
+          {error}
         </div>
       ) : null}
 
@@ -607,7 +608,7 @@ function Step3ConnectWifi({
 
       {timedOut && (
         <div className="mb-4 p-3 bg-clay/10 border border-clay/30 rounded-2xl text-clay text-sm">
-          ⏱ Still waiting — press the button below once your LED is solid green.
+          Still waiting — press the button below once your LED is solid green.
         </div>
       )}
 
@@ -623,7 +624,7 @@ function Step3ConnectWifi({
             Checking…
           </span>
         ) : (
-          "My device is online ✓"
+          "My monitor is online"
         )}
       </button>
 
@@ -742,9 +743,8 @@ function Step4NameDevice({
   return (
     <div>
       <div className="text-center mb-6">
-        <div className="text-4xl mb-3">🏷️</div>
         <h1 className="text-2xl font-semibold text-ink mb-2">
-          Name Your Device
+          Name your monitor
         </h1>
         <p className="text-body text-sm">
           Give it a friendly name so you can find it easily later.
@@ -787,7 +787,7 @@ function Step4NameDevice({
 
       {error && (
         <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-2xl text-red-700 text-sm">
-          ⚠️ {error}
+          {error}
         </div>
       )}
 
@@ -854,9 +854,8 @@ export default function DeviceSetupPage() {
             ← Back
           </Link>
           <div className="flex items-center gap-2">
-            <span className="text-lg">⚡</span>
             <span className="text-ink font-semibold text-sm">
-              Add Smart Filter
+              Add your monitor
             </span>
           </div>
           <div className="w-12" />

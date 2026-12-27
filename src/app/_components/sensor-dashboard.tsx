@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { api } from "~/trpc/server";
 import { cToF } from "~/lib/units";
 import { LocalTime } from "~/app/_components/local-time";
@@ -6,16 +7,17 @@ import { db } from "~/server/db";
 import { computeFilterHealth } from "~/lib/filter-health";
 import { computeFilterPrediction, type FilterPrediction } from "~/lib/filter-prediction";
 import { FilterLifeChart } from "~/app/_components/filter-life-chart";
+import { IconActivity, IconGauge, IconThermometer, IconCheck, IconAlert } from "~/app/_components/icons";
 
 export async function SensorDashboard() {
-  const latestReadings = await api.sensor.getLatest({ limit: 20 });
+  const latestReadings = await api.sensor.getLatest({ limit: 12 });
   const stats = await api.sensor.getStats({ hours: 24 });
 
   // Real filter status across the user's devices (worst one wins)
   const session = await auth();
-  let filterValue = "No devices";
+  let filterValue = "No monitors";
   let filterSubtitle = "Add a monitor to begin";
-  let filterIcon = "✅";
+  let filterTone: "ok" | "warn" | "bad" = "ok";
   let prediction: FilterPrediction | null = null;
   if (session?.user?.id) {
     const devices = await db.device.findMany({
@@ -47,12 +49,12 @@ export async function SensorDashboard() {
           : worst.status === "replace_soon"
             ? "Replace Soon"
             : "Good";
-      filterIcon =
+      filterTone =
         worst.status === "replace_now"
-          ? "🚨"
+          ? "bad"
           : worst.status === "replace_soon"
-            ? "⚠️"
-            : "✅";
+            ? "warn"
+            : "ok";
       filterSubtitle =
         worst.lifePct !== null
           ? `${worst.lifePct}% filter life left`
@@ -76,23 +78,17 @@ export async function SensorDashboard() {
 
   return (
     <div className="w-full max-w-6xl space-y-6">
-      {/* Header */}
-      <div className="rounded-[24px] border border-mist bg-card p-6">
-        <h2 className="text-2xl font-semibold text-ink">Filter Performance Dashboard</h2>
-        <p className="text-body">Real-time filter pressure differential and system health monitoring</p>
-      </div>
-
       {/* Statistics Cards */}
       {stats && (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           <StatCard
-            title="Total Readings"
+            title="Readings"
             value={stats.count.toString()}
             subtitle="Last 24 hours"
-            icon="📊"
+            icon={<IconActivity size={18} />}
           />
           <StatCard
-            title="Avg Differential Pressure"
+            title="Pressure"
             value={
               stats.runningPressure
                 ? `${stats.runningPressure.avg.toFixed(1)} Pa`
@@ -103,19 +99,26 @@ export async function SensorDashboard() {
                 ? `While running · peak ${stats.runningPressure.max.toFixed(1)} Pa`
                 : "No blower runtime in last 24 h"
             }
-            icon="🔄"
+            icon={<IconGauge size={18} />}
           />
           <StatCard
-            title="Avg Temperature"
+            title="Temperature"
             value={`${cToF(stats.temperature.avg).toFixed(1)} °F`}
-            subtitle={`Range: ${stats.temperature.min.toFixed(1)} - ${stats.temperature.max.toFixed(1)}`}
-            icon="🌡️"
+            subtitle={`${cToF(stats.temperature.min).toFixed(0)}–${cToF(stats.temperature.max).toFixed(0)} °F range`}
+            icon={<IconThermometer size={18} />}
           />
           <StatCard
-            title="Filter Status"
+            title="Filter"
             value={filterValue}
             subtitle={filterSubtitle}
-            icon={filterIcon}
+            icon={
+              filterTone === "ok" ? (
+                <IconCheck size={18} />
+              ) : (
+                <IconAlert size={18} />
+              )
+            }
+            tone={filterTone}
           />
         </div>
       )}
@@ -138,31 +141,70 @@ export async function SensorDashboard() {
         </div>
       )}
 
-      {/* Latest Readings Grid */}
+      {/* Latest readings: a compact table, not a wall of cards */}
       <div className="rounded-[24px] border border-mist bg-card p-6">
-        <h3 className="mb-4 text-xl font-semibold text-ink">Latest Filter Readings</h3>
+        <div className="mb-4 flex items-center justify-between">
+          <h3 className="text-xl font-semibold text-ink">Latest readings</h3>
+          <Link
+            href="/devices"
+            className="text-sm text-sage underline-offset-2 hover:underline"
+          >
+            All monitors →
+          </Link>
+        </div>
 
         {latestReadings.length === 0 ? (
-          <div className="text-center py-12">
-            <div className="text-6xl mb-4">🔧</div>
-            <p className="text-xl text-body mb-2">No filter data yet</p>
-            <p className="text-faint">Connect your Smart Filter monitor to start tracking performance</p>
-            <div className="mt-6 rounded-2xl border border-mist bg-paper p-4 text-left">
-              <p className="text-sm text-body mb-2">Quick Setup:</p>
-              <ol className="text-sm text-faint space-y-1">
-                <li>1. Install the smart filter monitor next to your furnace</li>
-                <li>2. Connect it to your home WiFi from your phone</li>
-                <li>3. Scan the QR label to link it to your account</li>
-                <li>4. It starts tracking your filter automatically</li>
-              </ol>
-            </div>
+          <div className="py-10 text-center">
+            <p className="text-body mb-1">No readings yet</p>
+            <p className="text-sm text-faint mb-5">
+              Plug in your monitor and scan its QR label to link it to your
+              account.
+            </p>
+            <Link
+              href="/setup/device"
+              className="inline-block rounded-full bg-sage px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sage-deep"
+            >
+              Set up a monitor
+            </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {latestReadings.map((reading) => (
-              <ReadingCard key={reading.id} reading={reading} />
-            ))}
-          </div>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-mist text-left text-xs font-semibold uppercase tracking-wide text-faint">
+                <th className="py-2 pr-3 font-semibold">Time</th>
+                <th className="py-2 pr-3 font-semibold">Monitor</th>
+                <th className="py-2 pr-3 text-right font-semibold">Pressure</th>
+                <th className="py-2 text-right font-semibold">Temp</th>
+              </tr>
+            </thead>
+            <tbody>
+              {latestReadings.map((reading) => (
+                <tr key={reading.id} className="border-b border-mist/60 last:border-0">
+                  <td className="py-2.5 pr-3 text-faint whitespace-nowrap">
+                    <LocalTime iso={new Date(reading.timestamp).toISOString()} mode="time" />
+                  </td>
+                  <td className="py-2.5 pr-3 text-ink">
+                    {reading.device ? (
+                      <Link
+                        href={`/devices/${reading.device.id}`}
+                        className="hover:text-sage hover:underline underline-offset-2"
+                      >
+                        {reading.device.name ?? reading.deviceId}
+                      </Link>
+                    ) : (
+                      reading.deviceId
+                    )}
+                  </td>
+                  <td className="py-2.5 pr-3 text-right font-medium text-ink tabular-nums">
+                    {reading.pressure.toFixed(1)} Pa
+                  </td>
+                  <td className="py-2.5 text-right text-body tabular-nums">
+                    {cToF(reading.temperature).toFixed(1)} °F
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
       </div>
     </div>
@@ -175,59 +217,24 @@ function StatCard({
   value,
   subtitle,
   icon,
+  tone = "ok",
 }: {
   title: string;
   value: string;
   subtitle: string;
-  icon: string;
+  icon: React.ReactNode;
+  tone?: "ok" | "warn" | "bad";
 }) {
+  const iconColor =
+    tone === "bad" ? "text-red-600" : tone === "warn" ? "text-clay" : "text-sage";
   return (
     <div className="rounded-2xl border border-mist bg-card p-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-faint">{title}</p>
-          <p className="text-2xl font-bold text-ink">{value}</p>
-          <p className="text-xs text-faint">{subtitle}</p>
-        </div>
-        <div className="text-3xl">{icon}</div>
+      <div className="mb-1 flex items-center gap-2">
+        <span className={iconColor}>{icon}</span>
+        <p className="text-xs font-semibold uppercase tracking-wide text-faint">{title}</p>
       </div>
-    </div>
-  );
-}
-
-// Reading Card Component
-function ReadingCard({ reading }: { reading: { id: string; deviceId: string; pressure: number; temperature: number; timestamp: Date } }) {
-  return (
-    <div className="rounded-2xl border border-mist bg-paper p-4 hover:bg-mist/40 transition-colors">
-      <div className="flex items-start justify-between mb-2">
-        <div className="flex-1">
-          <p className="text-sm text-ink font-medium">
-            {reading.deviceId}
-          </p>
-          <p className="text-xs text-faint">
-            <LocalTime iso={new Date(reading.timestamp).toISOString()} mode="time" />
-          </p>
-        </div>
-        <div className="text-sage">●</div>
-      </div>
-
-      <div className="space-y-2 text-sm">
-        <div className="flex justify-between">
-          <span className="text-faint">Differential:</span>
-          <span className="font-semibold text-ink">{reading.pressure.toFixed(2)} Pa</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-faint">Temperature:</span>
-          <span className="font-semibold text-ink">{cToF(reading.temperature).toFixed(1)} °F</span>
-        </div>
-      </div>
-
-      <div className="mt-3 h-1 bg-mist rounded-full overflow-hidden">
-        <div
-          className="h-full bg-sage"
-          style={{ width: `${Math.min((reading.pressure / 1100) * 100, 100)}%` }}
-        />
-      </div>
+      <p className="text-2xl font-semibold text-ink tabular-nums">{value}</p>
+      <p className="mt-0.5 text-xs text-faint">{subtitle}</p>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { filterProductLabel, AUTOSHIP_BLURB } from "~/lib/filter-label";
 import { type FilterProduct } from "@prisma/client";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { IconAlert } from "~/app/_components/icons";
 
 interface DeviceSettingsProps {
   device: {
@@ -151,7 +152,7 @@ export function DeviceSettings({
       const data = (await res.json()) as { error?: string };
 
       if (res.ok) {
-        setRenameMessage({ type: "success", text: "✓ Device updated!" });
+        setRenameMessage({ type: "success", text: "Monitor updated" });
         router.refresh();
       } else {
         setRenameMessage({
@@ -188,7 +189,7 @@ export function DeviceSettings({
       const data = (await res.json()) as { error?: string };
 
       if (res.ok) {
-        setHvacMessage({ type: "success", text: "✓ HVAC settings saved!" });
+        setHvacMessage({ type: "success", text: "HVAC settings saved" });
         router.refresh();
       } else {
         setHvacMessage({
@@ -330,8 +331,7 @@ export function DeviceSettings({
             href="/store"
             className="flex items-center justify-center gap-2 text-sage hover:text-sage-deep text-sm"
           >
-            <span>🛒</span>
-            Browse Filter Store
+            Browse the filter store
           </Link>
         </div>
       </div>
@@ -564,7 +564,7 @@ export function DeviceSettings({
       {/* ── Danger Zone ─────────────────────────────────────────────────── */}
       <div className="rounded-[24px] border border-red-200 bg-red-50 p-6">
         <div className="flex items-center gap-2 mb-1">
-          <span className="text-red-600 text-lg">⚠️</span>
+          <IconAlert size={18} className="text-red-600" />
           <h2 className="text-lg font-semibold text-red-700">Danger Zone</h2>
         </div>
         <p className="text-sm text-body mb-5">
@@ -614,7 +614,7 @@ export function DeviceSettings({
               />
 
               {deleteError && (
-                <p className="text-red-600 text-sm mb-3">⚠️ {deleteError}</p>
+                <p className="text-red-600 text-sm mb-3">{deleteError}</p>
               )}
 
               <div className="flex gap-3">

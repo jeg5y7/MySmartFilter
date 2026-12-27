@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "~/server/auth";
 import { validateClientRedirect } from "~/lib/oauth";
+import { IconAlert, IconCheck } from "~/app/_components/icons";
 
 /**
  * OAuth2 consent screen for smart-home account linking.
@@ -20,7 +21,7 @@ function ErrorCard({ message }: { message: string }) {
   return (
     <main className="min-h-screen bg-paper flex items-center justify-center px-4">
       <div className="max-w-md w-full rounded-[24px] border border-mist bg-card p-8 text-center">
-        <p className="text-4xl mb-4">⚠️</p>
+        <IconAlert size={32} className="mx-auto mb-4 text-clay" />
         <h1 className="text-xl font-semibold text-ink mb-2">Can&apos;t link accounts</h1>
         <p className="text-sm text-body">{message}</p>
       </div>
@@ -74,9 +75,9 @@ export default async function AuthorizePage({ searchParams }: AuthorizePageProps
             {client.name} will be able to:
           </p>
           <ul className="text-sm text-body space-y-1.5">
-            <li>✓ See your smart filter monitors and their status</li>
-            <li>✓ Read live pressure, temperature, and battery levels</li>
-            <li>✓ See filter health where your plan includes it</li>
+            <li className="flex items-start gap-2"><IconCheck size={14} className="mt-0.5 shrink-0 text-sage" />See your smart filter monitors and their status</li>
+            <li className="flex items-start gap-2"><IconCheck size={14} className="mt-0.5 shrink-0 text-sage" />Read live pressure, temperature, and battery levels</li>
+            <li className="flex items-start gap-2"><IconCheck size={14} className="mt-0.5 shrink-0 text-sage" />See filter health where your plan includes it</li>
           </ul>
           <p className="text-xs text-faint mt-3">
             It can&apos;t place orders, change settings, or see payment

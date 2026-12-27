@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { type FilterProduct } from "@prisma/client";
+import { IconCheck } from "~/app/_components/icons";
 
 /**
  * Hero card for the smart filter monitor itself — the hardware that makes
@@ -17,6 +18,7 @@ export function MonitorProductCard({
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const [quantity, setQuantity] = useState(1);
+  const [error, setError] = useState<string | null>(null);
 
   const price = (product.price / 100).toLocaleString("en-US", {
     style: "currency",
@@ -29,6 +31,7 @@ export function MonitorProductCard({
       return;
     }
     setIsLoading(true);
+    setError(null);
     try {
       const response = await fetch("/api/store/checkout", {
         method: "POST",
@@ -41,7 +44,7 @@ export function MonitorProductCard({
         error?: string;
       };
       if (data.error) {
-        alert(data.error);
+        setError(data.error);
         return;
       }
       if (data.url) {
@@ -50,7 +53,7 @@ export function MonitorProductCard({
         window.location.href = `https://checkout.stripe.com/c/pay/${data.sessionId}`;
       }
     } catch {
-      alert("Failed to start checkout. Please try again.");
+      setError("Checkout failed — please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -91,9 +94,9 @@ export function MonitorProductCard({
               "Measures the pressure drop across your filter and tells you when replacing it costs less than the energy it wastes."}
           </p>
           <ul className="text-sm text-body space-y-1.5 mb-5">
-            <li>✓ 15-minute install — drill one small hole on each side of your filter</li>
-            <li>✓ Live dashboard + Home Assistant, free forever</li>
-            <li>✓ Add Filter AutoShip and filters ship themselves — no fees</li>
+            <li className="flex items-start gap-2"><IconCheck size={14} className="mt-0.5 shrink-0 text-sage" />15-minute install — drill one small hole on each side of your filter</li>
+            <li className="flex items-start gap-2"><IconCheck size={14} className="mt-0.5 shrink-0 text-sage" />Live dashboard + Home Assistant, free forever</li>
+            <li className="flex items-start gap-2"><IconCheck size={14} className="mt-0.5 shrink-0 text-sage" />Add Filter AutoShip and filters ship themselves — no fees</li>
           </ul>
 
           <div className="flex flex-wrap items-center gap-4">
@@ -113,6 +116,7 @@ export function MonitorProductCard({
                 +
               </button>
             </div>
+            {error && <p className="w-full text-xs text-red-600">{error}</p>}
             <button
               onClick={handleCheckout}
               disabled={isLoading}

@@ -31,43 +31,11 @@ export default async function DashboardPage() {
     <HydrateClient>
       <main className="flex min-h-screen flex-col items-center bg-paper">
         <div className="container flex flex-col items-center px-4 py-10">
-          <div className="flex w-full flex-col lg:flex-row lg:justify-between lg:items-center gap-4 mb-8">
-            <div>
-              <h1 className="font-display text-3xl font-normal tracking-tight text-ink sm:text-4xl">Dashboard</h1>
-              <p className="text-body">Welcome, {session.user.name ?? session.user.email}</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              <Link
-                href="/profile"
-                className="flex items-center gap-2 rounded-full border border-mist bg-card px-4 py-2 text-sm font-semibold text-ink no-underline transition hover:bg-mist/60"
-              >
-                My Profile
-              </Link>
-              <Link
-                href="/store"
-                className="flex items-center gap-2 rounded-full border border-mist bg-card px-4 py-2 text-sm font-semibold text-ink no-underline transition hover:bg-mist/60"
-              >
-                Filter Store
-              </Link>
-              <Link
-                href="/devices"
-                className="flex items-center gap-2 rounded-full border border-mist bg-card px-4 py-2 text-sm font-semibold text-ink no-underline transition hover:bg-mist/60"
-              >
-                Manage Devices
-              </Link>
-              <Link
-                href="/settings/integrations"
-                className="flex items-center gap-2 rounded-full border border-mist bg-card px-4 py-2 text-sm font-semibold text-ink no-underline transition hover:bg-mist/60"
-              >
-                Integrations
-              </Link>
-              <Link
-                href="/api/auth/signout"
-                className="rounded-full border border-mist bg-card px-4 py-2 text-sm font-semibold text-faint no-underline transition hover:bg-mist/60 hover:text-ink"
-              >
-                Sign out
-              </Link>
-            </div>
+          {/* The site header already carries navigation — no duplicate pill
+              row here. The page states whose data this is and moves on. */}
+          <div className="w-full mb-8">
+            <h1 className="font-display text-3xl font-normal tracking-tight text-ink sm:text-4xl">Dashboard</h1>
+            <p className="text-body">Welcome, {session.user.name ?? session.user.email}</p>
           </div>
           
           <div className="w-full grid grid-cols-1 lg:grid-cols-3 gap-6">

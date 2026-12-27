@@ -78,25 +78,17 @@ export default async function StorePage() {
         {/* Replacement filters */}
         <h2 className="font-display text-2xl font-normal tracking-tight text-ink mb-4">Replacement Filters</h2>
 
-        {/* Filter Size Guide */}
-        <div className="rounded-[24px] border border-sage/30 bg-sagemist p-6 mb-8">
-          <h3 className="text-lg font-semibold text-sage-deep mb-2">
-            📏 How to Find Your Filter Size
-          </h3>
-          <p className="text-body text-sm">
-            Check the side of your current filter for dimensions (e.g., 20x20x1). The format is
-            Width × Height × Depth in inches. If you&apos;ve set up a Smart Filter device, we can
-            remember your preferred size for automatic reorders.
-          </p>
-        </div>
+        <p className="text-sm text-faint mb-6 -mt-2">
+          Your size is printed on the side of your current filter (width ×
+          height × depth, e.g. 20x25x1).
+        </p>
 
         {/* Products Grid */}
         {products.length === 0 ? (
           <div className="rounded-[24px] border border-mist bg-card p-12 text-center">
-            <div className="text-6xl mb-4">📦</div>
-            <h2 className="text-2xl font-semibold text-ink mb-2">Coming Soon</h2>
+            <h2 className="text-xl font-semibold text-ink mb-2">Restocking</h2>
             <p className="text-body">
-              We&apos;re stocking up on filters. Check back soon!
+              Filters are temporarily out of stock — check back soon.
             </p>
           </div>
         ) : (
@@ -116,7 +108,7 @@ export default async function StorePage() {
         {session?.user && (
           <div className="mt-12 rounded-[24px] border border-mist bg-card p-6">
             <h3 className="text-lg font-semibold text-ink mb-3">
-              🔄 Filter AutoShip
+              Filter AutoShip
             </h3>
             {autoShipPrefs.length > 0 ? (
               <div className="mb-4 space-y-1">

@@ -84,7 +84,7 @@ export function AlertHistory({ deviceId }: AlertHistoryProps) {
   return (
     <div className="rounded-[24px] border border-mist bg-card p-6">
       <h2 className="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
-        <span>🕐</span> Alert History
+        Alert History
       </h2>
 
       <div className="space-y-3">

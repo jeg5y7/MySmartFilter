@@ -102,7 +102,7 @@ export function LabelSheet({ knownDeviceIds }: { knownDeviceIds: string[] }) {
           disabled={all.length === 0}
           className="rounded-full bg-ink px-6 py-2.5 text-sm font-semibold text-paper transition hover:bg-ink/85 disabled:opacity-50"
         >
-          🖨️ Print labels
+          Print labels
         </button>
       </div>
 

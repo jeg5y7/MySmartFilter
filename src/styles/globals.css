@@ -25,6 +25,24 @@
   color-scheme: light dark;
 }
 
+/* Keyboard focus: one visible ring everywhere (mouse clicks stay clean) */
+:focus-visible {
+  outline: 2px solid var(--color-sage);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Respect the OS reduced-motion setting */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* ── Nordic Night ─────────────────────────────────────────────────────────
    Same semantic roles, flipped values. Because every surface in the app
    uses these tokens (bg-paper, text-ink, border-mist, …), redefining them
