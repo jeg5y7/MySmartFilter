@@ -37,8 +37,13 @@ export function NestCard() {
   };
   useEffect(load, []);
 
+  const [confirming, setConfirming] = useState(false);
   const disconnect = async () => {
-    if (!confirm("Disconnect your Nest thermostat?")) return;
+    if (!confirming) {
+      setConfirming(true);
+      return;
+    }
+    setConfirming(false);
     setBusy(true);
     try {
       await fetch("/api/nest", { method: "DELETE" });
@@ -136,7 +141,7 @@ export function NestCard() {
             disabled={busy}
             className="rounded-full border border-red-200 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-50"
           >
-            {busy ? "Disconnecting…" : "Disconnect"}
+            {busy ? "Disconnecting…" : confirming ? "Really disconnect?" : "Disconnect"}
           </button>
         </div>
       ) : (

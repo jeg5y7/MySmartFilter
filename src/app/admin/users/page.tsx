@@ -163,7 +163,7 @@ export default async function AdminUsersPage({
                                 className="inline-block rounded bg-mist px-1.5 py-0.5 text-xs font-mono text-body hover:bg-sagemist hover:text-sage-deep transition-colors"
                               >
                                 {d.deviceId}
-                                {d.status.startsWith("error") ? " ⚠" : ""}
+                                {d.status.startsWith("error") ? " !" : ""}
                               </a>
                             ))}
                           </div>

@@ -80,10 +80,10 @@ export default async function OrdersPage() {
         {/* Orders List */}
         {orders.length === 0 ? (
           <div className="rounded-[24px] border border-mist bg-card p-12 text-center">
-            <div className="text-6xl mb-4">📦</div>
-            <h2 className="text-2xl font-semibold text-ink mb-2">No Orders Yet</h2>
+            <h2 className="text-xl font-semibold text-ink mb-2">No orders yet</h2>
             <p className="text-body mb-6">
-              You haven&apos;t placed any orders yet. Browse our filter selection!
+              When you order filters — or AutoShip orders one for you — it
+              shows up here.
             </p>
             <Link
               href="/store"
@@ -131,9 +131,6 @@ export default async function OrdersPage() {
                   <div className="space-y-4">
                     {order.orderItems.map((item) => (
                       <div key={item.id} className="flex items-center gap-4">
-                        <div className="w-16 h-16 bg-mist rounded-2xl flex items-center justify-center">
-                          <span className="text-2xl">🔲</span>
-                        </div>
                         <div className="flex-grow">
                           <h4 className="text-ink font-medium">
                             {item.filterProduct.name}

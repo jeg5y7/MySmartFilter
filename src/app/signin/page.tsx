@@ -114,7 +114,7 @@ export default function SignInPage() {
 
           <div className="text-center">
             <p className="text-xs text-faint">
-              ✨ No password required • 🔒 Secure • ⚡ Instant access
+              No password needed — we email you a secure sign-in link
             </p>
           </div>
         </form>

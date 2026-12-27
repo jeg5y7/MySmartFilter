@@ -17,6 +17,7 @@ import { api } from "~/trpc/react";
 import { cToF } from "~/lib/units";
 import { BLOWER_ON_MIN_PA } from "~/lib/energy";
 import { useChartTheme } from "~/lib/chart-theme";
+import { IconLock } from "~/app/_components/icons";
 
 interface DeviceReadingsProps {
   deviceId: string;
@@ -1012,7 +1013,7 @@ export function DeviceReadings({
                       : "bg-card border-mist text-faint hover:bg-mist/60 hover:text-ink"
                 }`}
               >
-                {locked ? "🔒 " : ""}
+                {locked && <IconLock size={11} className="mr-1 inline -mt-0.5" />}
                 {RANGES[key].label}
               </button>
             );
@@ -1270,12 +1271,17 @@ export function DeviceReadings({
                         {reading.voc != null ? `${reading.voc.toFixed(0)} ppb` : "—"}
                       </td>
                     )}
+                    {/* Badges only for exceptions — a page of "Normal" pills is noise */}
                     <td className="px-4 py-2.5 text-center">
-                      <span
-                        className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium border ${getPressureBg(reading.pressure, alertCeiling)} ${getPressureColor(reading.pressure, alertCeiling)}`}
-                      >
-                        {label}
-                      </span>
+                      {label === "Normal" ? (
+                        <span className="text-xs text-faint">—</span>
+                      ) : (
+                        <span
+                          className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium border ${getPressureBg(reading.pressure, alertCeiling)} ${getPressureColor(reading.pressure, alertCeiling)}`}
+                        >
+                          {label}
+                        </span>
+                      )}
                     </td>
                   </tr>
                 );

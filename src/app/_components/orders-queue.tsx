@@ -118,7 +118,7 @@ function OrderRow({ order }: { order: QueueOrder }) {
 
       {order.status === "shipped" && order.trackingNumber && (
         <p className="mt-3 text-sm text-body">
-          📦 Tracking: <span className="font-mono">{order.trackingNumber}</span>
+          Tracking: <span className="font-mono">{order.trackingNumber}</span>
         </p>
       )}
 
@@ -164,7 +164,7 @@ export function OrdersQueue({ orders }: { orders: QueueOrder[] }) {
             ))}
           </div>
         ) : (
-          <p className="text-sm text-faint">Nothing waiting. 🎉</p>
+          <p className="text-sm text-faint">Nothing waiting.</p>
         )}
       </section>
 

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { IconCheck, IconX, Spinner } from "~/app/_components/icons";
 
 interface AlertActionButtonsProps {
   alertId: string;
@@ -45,9 +46,9 @@ export function AlertActionButtons({ alertId }: AlertActionButtonsProps) {
         className="rounded-full border border-mist bg-card px-3 py-1.5 text-xs font-medium text-body transition hover:bg-mist/60 disabled:opacity-50 flex items-center gap-1.5"
       >
         {loading === "dismiss" ? (
-          <span className="inline-block w-3 h-3 border-2 border-mist border-t-faint rounded-full animate-spin" />
+          <Spinner size={12} />
         ) : (
-          <span>✕</span>
+          <IconX size={12} />
         )}
         Dismiss
       </button>
@@ -58,9 +59,9 @@ export function AlertActionButtons({ alertId }: AlertActionButtonsProps) {
         className="rounded-full border border-sage/30 bg-sagemist px-3 py-1.5 text-xs font-medium text-sage-deep transition hover:bg-sagemist/70 disabled:opacity-50 flex items-center gap-1.5"
       >
         {loading === "manual_ordered" ? (
-          <span className="inline-block w-3 h-3 border-2 border-sage/30 border-t-sage rounded-full animate-spin" />
+          <Spinner size={12} />
         ) : (
-          <span>✓</span>
+          <IconCheck size={12} />
         )}
         Mark as Ordered
       </button>

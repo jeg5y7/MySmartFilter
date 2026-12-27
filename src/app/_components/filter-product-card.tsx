@@ -13,6 +13,7 @@ interface FilterProductCardProps {
 export function FilterProductCard({ product, isLoggedIn, isAutoShip }: FilterProductCardProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [quantity, setQuantity] = useState(1);
+  const [error, setError] = useState<string | null>(null);
 
   const formatPrice = (priceInCents: number) => {
     return new Intl.NumberFormat("en-US", {
@@ -28,6 +29,7 @@ export function FilterProductCard({ product, isLoggedIn, isAutoShip }: FilterPro
     }
 
     setIsLoading(true);
+    setError(null);
     try {
       const response = await fetch("/api/store/checkout", {
         method: "POST",
@@ -40,7 +42,7 @@ export function FilterProductCard({ product, isLoggedIn, isAutoShip }: FilterPro
       const data = await response.json() as { sessionId?: string; url?: string; error?: string };
 
       if (data.error) {
-        alert(data.error);
+        setError(data.error);
         return;
       }
 
@@ -50,9 +52,9 @@ export function FilterProductCard({ product, isLoggedIn, isAutoShip }: FilterPro
       } else if (data.sessionId) {
         window.location.href = `https://checkout.stripe.com/c/pay/${data.sessionId}`;
       }
-    } catch (error) {
-      console.error("Checkout error:", error);
-      alert("Failed to start checkout. Please try again.");
+    } catch (err) {
+      console.error("Checkout error:", err);
+      setError("Checkout failed — please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -60,19 +62,16 @@ export function FilterProductCard({ product, isLoggedIn, isAutoShip }: FilterPro
 
   return (
     <div className="rounded-[24px] border border-mist bg-card p-6 flex flex-col">
-      {/* Product Image Placeholder */}
-      <div className="bg-mist rounded-2xl h-40 mb-4 flex items-center justify-center">
-        {product.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
+      {product.imageUrl && (
+        <div className="mb-4 h-40 overflow-hidden rounded-2xl bg-mist">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={product.imageUrl}
             alt={product.name}
-            className="h-full w-full object-cover rounded-2xl"
+            className="h-full w-full object-cover"
           />
-        ) : (
-          <div className="text-4xl">🔲</div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Product Info — size + MERV lead, matching the Device Settings picker */}
       <div className="flex-grow">
@@ -85,7 +84,7 @@ export function FilterProductCard({ product, isLoggedIn, isAutoShip }: FilterPro
           )}
           {isAutoShip && (
             <span className="inline-block rounded-full bg-sage px-3 py-1 text-xs font-semibold text-white">
-              ✓ Your AutoShip filter
+              Your AutoShip filter
             </span>
           )}
         </div>
@@ -117,6 +116,7 @@ export function FilterProductCard({ product, isLoggedIn, isAutoShip }: FilterPro
             </button>
           </div>
         </div>
+        {error && <p className="mb-2 text-xs text-red-600">{error}</p>}
         <button
           onClick={handleCheckout}
           disabled={isLoading}

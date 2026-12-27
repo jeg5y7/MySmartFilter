@@ -16,6 +16,7 @@ import { LocalTime } from "~/app/_components/local-time";
 import { isAutoShipMember } from "~/lib/membership";
 import { isAdminUser } from "~/lib/admin-access";
 import { suggestedRateForState } from "~/lib/electricity-rates";
+import { IconAlert } from "~/app/_components/icons";
 
 interface DevicePageProps {
   params: Promise<{ id: string }>;
@@ -216,7 +217,7 @@ export default async function DevicePage({ params }: DevicePageProps) {
                             : "text-sage"
                       }`}
                     >
-                      🔋 {Math.round(device.batteryPct)}%
+                      Battery {Math.round(device.batteryPct)}%
                     </p>
                   ) : (
                     <p className="text-ink font-medium">
@@ -279,7 +280,7 @@ export default async function DevicePage({ params }: DevicePageProps) {
                   <div className="h-full w-2/5 rounded-full bg-gradient-to-r from-sage to-clay" />
                 </div>
                 <p className="text-xs text-faint">
-                  🔒 Energy-savings calculation, historical trending &amp; upcoming
+                  Energy-savings calculation, historical trending &amp; upcoming
                   HVAC diagnostics unlock with AutoShip.
                 </p>
               </div>
@@ -289,7 +290,7 @@ export default async function DevicePage({ params }: DevicePageProps) {
             {device.filterAlerts.length > 0 && (
               <div className="rounded-[24px] border border-red-200 bg-red-50 p-6">
                 <h2 className="text-lg font-semibold text-red-700 mb-4 flex items-center gap-2">
-                  <span>⚠️</span> Active Filter Alerts
+                  <IconAlert size={18} /> Active Filter Alerts
                 </h2>
                 <div className="space-y-3">
                   {device.filterAlerts.map((alert) => (

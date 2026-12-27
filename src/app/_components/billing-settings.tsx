@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { api } from "~/trpc/react";
+import { IconCreditCard } from "~/app/_components/icons";
 
 const inputCls =
   "w-full rounded-full border border-mist bg-card px-4 py-2.5 text-sm text-ink placeholder:text-whisper focus:border-sage focus:outline-none focus:ring-2 focus:ring-sage/20 transition-all";
@@ -80,7 +81,7 @@ export function BillingSettings() {
         {billing?.card ? (
           <div className="flex items-center justify-between rounded-2xl border border-mist bg-mist/40 px-4 py-3">
             <div className="flex items-center gap-3">
-              <span className="text-2xl">💳</span>
+              <IconCreditCard size={22} className="text-sage" />
               <div>
                 <p className="text-ink font-medium capitalize">
                   {billing.card.brand} •••• {billing.card.last4}

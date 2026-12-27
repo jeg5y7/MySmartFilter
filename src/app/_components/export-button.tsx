@@ -11,9 +11,11 @@ interface ExportButtonProps {
 
 export function ExportButton({ deviceId, deviceName, className }: ExportButtonProps) {
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleExport = async () => {
     setLoading(true);
+    setError(null);
     try {
       const params = new URLSearchParams();
       if (deviceId) params.set("deviceId", deviceId);
@@ -21,7 +23,7 @@ export function ExportButton({ deviceId, deviceName, className }: ExportButtonPr
       const res = await fetch(`/api/export/readings?${params.toString()}`);
       if (!res.ok) {
         const err = (await res.json()) as { error?: string };
-        alert(`Export failed: ${err.error ?? "Unknown error"}`);
+        setError(err.error ?? "Export failed — please try again.");
         return;
       }
 
@@ -39,13 +41,14 @@ export function ExportButton({ deviceId, deviceName, className }: ExportButtonPr
       URL.revokeObjectURL(url);
     } catch (err) {
       console.error("Export error:", err);
-      alert("Export failed. Please try again.");
+      setError("Export failed — please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
+    <div className="flex flex-col items-end gap-1">
     <button
       onClick={handleExport}
       disabled={loading}
@@ -77,5 +80,7 @@ export function ExportButton({ deviceId, deviceName, className }: ExportButtonPr
         </>
       )}
     </button>
+    {error && <p className="text-xs text-red-600">{error}</p>}
+    </div>
   );
 }

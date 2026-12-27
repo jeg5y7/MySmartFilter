@@ -153,25 +153,25 @@ export default async function AdminFleetPage() {
               href="/admin/users"
               className="rounded-full border border-mist bg-card px-4 py-2 text-sm font-semibold text-ink transition hover:bg-mist/60"
             >
-              👥 Users
+              Users
             </Link>
             <Link
               href="/admin/orders"
               className="rounded-full border border-mist bg-card px-4 py-2 text-sm font-semibold text-ink transition hover:bg-mist/60"
             >
-              📦 Order Queue
+              Order Queue
             </Link>
             <Link
               href="/admin/labels"
               className="rounded-full border border-mist bg-card px-4 py-2 text-sm font-semibold text-ink transition hover:bg-mist/60"
             >
-              🏷️ QR Labels
+              QR Labels
             </Link>
             <Link
               href="/admin/firmware"
               className="rounded-full border border-mist bg-card px-4 py-2 text-sm font-semibold text-ink transition hover:bg-mist/60"
             >
-              ⬆️ Firmware
+              Firmware
             </Link>
           </div>
         </div>

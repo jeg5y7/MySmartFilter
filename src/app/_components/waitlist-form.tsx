@@ -35,7 +35,7 @@ export function WaitlistForm({ dark = false }: { dark?: boolean }) {
     return (
       <div className={`rounded-2xl px-6 py-5 text-center max-w-xl mx-auto ${dark ? "bg-glow/10" : "bg-sagemist"}`}>
         <p className={`font-semibold text-lg mb-1 ${dark ? "text-glow" : "text-sage-deep"}`}>
-          {state === "done" ? "You're on the list! 🎉" : "You're already on the list 👍"}
+          {state === "done" ? "You're on the list!" : "You're already on the list."}
         </p>
         <p className={`text-sm ${dark ? "text-paper/60" : "text-body"}`}>
           {state === "done"
