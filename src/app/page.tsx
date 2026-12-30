@@ -113,7 +113,7 @@ export default async function Home() {
                   </a>
                 )}
                 <a
-                  href="#how-it-works"
+                  href="#film"
                   className="text-center font-medium text-ink underline decoration-sage underline-offset-4 hover:text-sage transition-colors"
                 >
                   See how it works
@@ -148,6 +148,27 @@ export default async function Home() {
                 <GlowMonitor />
                 <LiveReadingCard />
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── The film ───────────────────────────────────────────────── */}
+        <section id="film" className="pt-14 pb-4 sm:pt-16">
+          <div className="container mx-auto px-6 sm:px-12">
+            <div className="mx-auto max-w-4xl">
+              <video
+                controls
+                playsInline
+                preload="metadata"
+                poster="/videos/launch-poster.jpg"
+                className="w-full rounded-[24px] border border-mist shadow-xl"
+              >
+                <source src="/videos/smartfilter-launch.mp4" type="video/mp4" />
+              </video>
+              <p className="mt-4 text-center text-sm text-faint">
+                What the monitor is, how it installs, and how filters ship
+                themselves.
+              </p>
             </div>
           </div>
         </section>
@@ -344,35 +365,6 @@ export default async function Home() {
                   </li>
                 </ul>
               </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ── The film ───────────────────────────────────────────────── */}
-        <section className="py-20 sm:py-24">
-          <div className="container mx-auto px-6 sm:px-12">
-            <div className="mx-auto max-w-4xl">
-              <div className="mb-10 text-center">
-                <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.14em] text-sage">
-                  75 seconds
-                </p>
-                <h2 className="font-display text-4xl sm:text-5xl leading-tight">
-                  See how it works
-                </h2>
-              </div>
-              <video
-                controls
-                playsInline
-                preload="metadata"
-                poster="/videos/launch-poster.jpg"
-                className="w-full rounded-[24px] border border-mist shadow-xl"
-              >
-                <source src="/videos/smartfilter-launch.mp4" type="video/mp4" />
-              </video>
-              <p className="mt-4 text-center text-sm text-faint">
-                What the monitor is, how it installs, and how filters ship
-                themselves.
-              </p>
             </div>
           </div>
         </section>
