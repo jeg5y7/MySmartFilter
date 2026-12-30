@@ -42,7 +42,7 @@ export async function SiteHeader() {
                 href="/devices"
                 className="px-2.5 sm:px-3 py-1.5 text-sm text-body hover:text-ink hover:bg-mist/60 rounded-full transition-all"
               >
-                Monitors
+                Devices
               </Link>
               <Link
                 href="/store"

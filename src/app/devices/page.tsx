@@ -37,7 +37,7 @@ export default async function DevicesPage() {
                 Dashboard
               </Link>
               <span>/</span>
-              <span className="text-ink">Monitors</span>
+              <span className="text-ink">Devices</span>
             </div>
 
             <div className="flex items-center justify-between gap-4">
